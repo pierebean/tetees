@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#111318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tétées">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Tétées</title>
+<style>
+:root{--bg:#111318;--card:#1b1f27;--card2:#262c38;--tx:#e9ecf2;--mu:#8b93a4;--g:#5aa2ff;--d:#ff9a5c;--ok:#4cc38a;--bad:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;border-radius:16px;background:var(--card2);touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.97);filter:brightness(1.25)}
+button:disabled{opacity:.4}
+header{display:flex;align-items:flex-start;gap:8px;padding:12px 14px 8px}
+#status{flex:1;min-width:0}
+#status .l1{font-size:20px}
+#status .l2{color:var(--mu);font-size:14px;margin-top:3px}
+#menuBtn{width:48px;height:48px;font-size:24px;position:relative;background:var(--card);flex:none}
+#badge{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+#running{margin:0 12px 8px;padding:12px 14px;border-radius:18px;background:var(--card);display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px}
+#running.G{box-shadow:inset 5px 0 var(--g)}#running.D{box-shadow:inset 5px 0 var(--d)}
+#rSide{color:var(--mu);font-size:15px}
+#rTime{font-size:40px;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.rbtns{grid-column:1/-1;display:flex;gap:8px}.rbtns button{flex:1;height:48px}
+main{flex:1;overflow-y:auto;padding:0 12px 8px;-webkit-overflow-scrolling:touch}
+.day{position:sticky;top:0;background:var(--bg);padding:10px 2px 6px;color:var(--mu);font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.day b{color:var(--tx);font-weight:600}
+.it{display:flex;gap:12px;align-items:center;padding:11px 12px;margin-bottom:6px;border-radius:12px;background:var(--card)}
+.it .h{font-variant-numeric:tabular-nums;color:var(--mu);width:44px;flex:none}
+.it .x{flex:1;min-width:0}
+.it .n{color:var(--mu);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{display:inline-block;padding:0 8px;border-radius:99px;font-weight:700;font-size:13px;line-height:20px;color:#111}
+.chip.G{background:var(--g)}.chip.D{background:var(--d)}
+.empty{color:var(--mu);text-align:center;padding:40px 20px}
+footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #222833;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px}.row>button{flex:1;height:58px;font-size:17px}
+.row.big>button{height:112px;font-size:26px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.side small{font-size:12px;font-weight:600;opacity:.9;text-transform:uppercase;letter-spacing:.06em;min-height:15px}
+.side.G{border:3px solid var(--g);color:var(--g);background:transparent}
+.side.D{border:3px solid var(--d);color:var(--d);background:transparent}
+.side.G.rec{background:var(--g);color:#0b1220}.side.D.rec{background:var(--d);color:#1f0f04}
+.side.on{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(.75)}}
+#sheetBg{position:fixed;inset:0;background:#000a;z-index:10}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto}
+#sheet h2{margin:0 0 12px;font-size:20px}
+#sheet p{color:var(--mu);font-size:14px;margin:6px 0}
+#sheet label{display:block;margin:12px 0;color:var(--mu);font-size:14px}
+#sheet input[type=text],#sheet input[type=datetime-local]{display:block;width:100%;margin-top:5px;padding:12px;font-size:20px;border-radius:12px;border:1px solid #343c4a;background:var(--bg);color:var(--tx);min-height:52px}
+.err{color:var(--bad);font-size:14px;min-height:18px}
+.sb{display:flex;gap:8px;margin-top:14px}.sb button{flex:1;height:56px;font-size:17px}
+.primary{background:var(--ok);color:#06140d;font-weight:700}
+.danger{background:#3a1d22;color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid button{height:66px;font-size:26px;font-weight:700}
+.seg{display:flex;gap:8px;margin:10px 0}.seg button{flex:1;height:52px;border:2px solid transparent}
+.seg button.sel{border-color:var(--tx);font-weight:700}
+.seg button.sel.G{background:var(--g);color:#0b1220;border-color:var(--g)}.seg button.sel.D{background:var(--d);color:#1f0f04;border-color:var(--d)}
+.stack button{display:block;width:100%;height:56px;margin-top:8px;text-align:left;padding:0 16px;font-size:17px}
+#toast{position:fixed;left:12px;right:12px;z-index:20;background:#2f3644;border-radius:14px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px #0008}
+#toast[hidden],#sheet[hidden],#sheetBg[hidden],#running[hidden]{display:none}
+#toastMsg{flex:1;font-size:15px}
+#toastUndo{height:44px;padding:0 16px;background:transparent;color:var(--g);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div id="status"></div>
+  <button id="menuBtn" aria-label="Données et export">⋯<span id="badge" hidden></span></button>
+</header>
+<section id="running" hidden>
+  <div id="rSide"></div>
+  <div id="rTime">00:00</div>
+  <div class="rbtns"><button id="rMinus">−5 min</button><button id="rStop">■ Terminer</button></div>
+</section>
+<main id="list"></main>
+<footer id="foot">
+  <div class="row big">
+    <button id="bG" class="side G"></button>
+    <button id="bD" class="side D"></button>
+  </div>
+  <div class="row">
+    <button data-couche="pipi">💧 Pipi</button>
+    <button data-couche="caca">💩 Caca</button>
+    <button data-couche="both">💧💩 Les 2</button>
+  </div>
+  <div class="row">
+    <button id="bPoids">⚖️ Poids</button>
+    <button id="bVisite">👥 Visite</button>
+  </div>
+</footer>
+<div id="sheetBg" hidden></div>
+<div id="sheet" hidden></div>
+<div id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Annuler</button></div>
+<input type="file" id="importFile" accept=".csv,text/csv,text/plain" hidden>
+
+<script>
+'use strict';
+const KEY = 'bebe.v1';
+const STALE_MS = 3 * 3600e3;          // chrono oublié au-delà de 3 h
+const EXPORT_REMIND_MS = 3 * 86400e3; // pastille rouge si pas d'export depuis 3 jours
+const SIDE = {G: 'Gauche', D: 'Droit'};
+const TITLE = {tetee: 'Tétée', couche: 'Couche', poids: 'Poids', visite: 'Visite'};
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const hm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const num = s => parseFloat(String(s ?? '').replace(/\s/g, '').replace(',', '.'));
+const fmtG = g => String(g).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' g';
+function fmtDur(s) { if (s == null) return ''; const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + pad(m % 60); }
+function clock(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + pad(m) : pad(m)) + ':' + pad(x); }
+function ago(t) { const m = Math.floor((Date.now() - t) / 60000); if (m < 1) return "à l'instant"; if (m < 60) return 'il y a ' + m + ' min'; return 'il y a ' + Math.floor(m / 60) + ' h ' + pad(m % 60); }
+function toLocalInput(t) { const d = new Date(t); return dayKey(t) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function buzz() { try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }
+
+// ---------- stockage ----------
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && Array.isArray(s.entries)) return Object.assign({entries: [], running: null, lastExport: null}, s);
+  } catch (e) { console.error('Lecture des données impossible', e); }
+  return {entries: [], running: null, lastExport: null};
+}
+let S = load();
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { alert('Sauvegarde impossible sur ce téléphone : ' + e.message + '\nExportez le CSV maintenant.'); }
+}
+
+// ---------- annulation ----------
+let undoSnap = null, toastTimer = null;
+function toast(msg, snap) {
+  undoSnap = snap || null;
+  $('#toastMsg').textContent = msg;
+  $('#toastUndo').hidden = !snap;
+  $('#toast').style.bottom = ($('#foot').offsetHeight + 8) + 'px';
+  $('#toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('#toast').hidden = true; undoSnap = null; }, 6000);
+}
+$('#toastUndo').onclick = () => {
+  if (!undoSnap) return;
+  S = JSON.parse(undoSnap); undoSnap = null; persist(); render();
+  $('#toast').hidden = true; buzz();
+};
+// Applique une modification ; fn renvoie le message du toast (ou false pour annuler).
+function mutate(fn) {
+  const snap = JSON.stringify(S);
+  const msg = fn();
+  if (msg === false) return;
+  persist(); render(); buzz();
+  if (msg) toast(msg, snap);
+}
+
+// ---------- tétées ----------
+const run = () => S.running ? (S.entries.find(e => e.id === S.running) || null) : null;
+function stopRun() {
+  const r = run();
+  if (r) r.dur = Math.max(0, Math.round((Date.now() - r.t) / 1000));
+  S.running = null;
+  return r;
+}
+function lastOf(type) { let l = null; for (const e of S.entries) if (e.type === type && (!l || e.t > l.t)) l = e; return l; }
+let lastTap = 0;
+function tapSide(side) {
+  // Anti double-appui : un 2e toucher dans la seconde est ignoré.
+  if (Date.now() - lastTap < 1000) return;
+  lastTap = Date.now();
+  const r = run();
+  if (r && r.side === side) { mutate(() => { const e = stopRun(); return 'Tétée ' + SIDE[side].toLowerCase() + ' terminée · ' + fmtDur(e.dur); }); return; }
+  mutate(() => {
+    const prev = stopRun();
+    const e = {id: uid(), type: 'tetee', t: Date.now(), side, dur: null};
+    S.entries.push(e); S.running = e.id;
+    return (prev ? 'Changement → ' : 'Tétée ') + SIDE[side].toLowerCase() + ' à ' + hm(e.t);
+  });
+}
+function checkStale() {
+  const r = run();
+  if (r && Date.now() - r.t > STALE_MS) {
+    S.running = null; persist();
+    toast('Chrono arrêté : en cours depuis plus de 3 h (oublié ?). Durée laissée vide, touchez la tétée pour la corriger.');
+  }
+}
+
+// ---------- affichage ----------
+function renderStatus() {
+  const r = run(), last = lastOf('tetee'), lastC = lastOf('couche');
+  let l1, l2 = [];
+  if (r) l1 = '🍼 Tétée en cours depuis ' + hm(r.t);
+  else if (last) {
+    l1 = '🍼 <b>' + ago(last.t) + '</b> <span class="chip ' + last.side + '">' + last.side + '</span>' + (last.dur != null ? ' ' + fmtDur(last.dur) : '');
+    l2.push('dernière à ' + hm(last.t));
+  } else l1 = '🍼 Aucune tétée notée';
+  if (lastC) l2.push('couche ' + ago(lastC.t));
+  const html = '<div class="l1">' + l1 + '</div><div class="l2">' + (l2.join(' · ') || '&nbsp;') + '</div>';
+  if ($('#status').innerHTML !== html) $('#status').innerHTML = html;
+  const stale = S.entries.length && (!S.lastExport || Date.now() - S.lastExport > EXPORT_REMIND_MS);
+  $('#badge').hidden = !stale;
+}
+function renderRunning() {
+  const r = run();
+  $('#running').hidden = !r;
+  if (!r) return;
+  $('#running').className = r.side;
+  $('#rSide').textContent = 'Tétée ' + SIDE[r.side].toLowerCase() + ' · début ' + hm(r.t);
+  $('#rTime').textContent = clock(Math.max(0, Math.floor((Date.now() - r.t) / 1000)));
+}
+function renderButtons() {
+  const r = run(), last = lastOf('tetee');
+  const rec = r ? null : (last ? (last.side === 'G' ? 'D' : 'G') : null);
+  for (const s of ['G', 'D']) {
+    const b = $('#b' + s), mine = r && r.side === s;
+    b.classList.toggle('rec', s === rec || !!mine);
+    b.classList.toggle('on', !!mine);
+    b.innerHTML = r
+      ? (mine ? '<small>Terminer</small>■ ' + SIDE[s] : '<small>Changer de sein</small>⇄ ' + SIDE[s])
+      : '<small>' + (s === rec ? 'Conseillé' : '') + '</small>' + SIDE[s];
+  }
+}
+function entryLine(e, prevG) {
+  let x = '';
+  if (e.type === 'tetee') x = '🍼 <span class="chip ' + e.side + '">' + e.side + '</span> ' + SIDE[e.side] + (S.running === e.id ? ' · <b>en cours</b>' : e.dur != null ? ' · ' + fmtDur(e.dur) : '');
+  else if (e.type === 'couche') x = e.pipi && e.caca ? '💧💩 Pipi + caca' : e.caca ? '💩 Caca' : '💧 Pipi';
+  else if (e.type === 'poids') { x = '⚖️ ' + fmtG(e.g); if (prevG != null) { const d = e.g - prevG; x += ' <span class="n">(' + (d >= 0 ? '+' : '−') + Math.abs(d) + ' g)</span>'; } }
+  else if (e.type === 'visite') x = '👥 Visite · ' + e.n + ' pers.';
+  return x + (e.note ? '<div class="n">' + esc(e.note) + '</div>' : '');
+}
+function renderList() {
+  const asc = [...S.entries].sort((a, b) => a.t - b.t);
+  const prevG = {}; let lg = null;
+  for (const e of asc) if (e.type === 'poids') { prevG[e.id] = lg; lg = e.g; }
+  const es = asc.reverse();
+  if (!es.length) { $('#list').innerHTML = '<div class="empty">Rien de noté pour l\'instant.<br><br>Au début d\'une tétée, touchez <b>Gauche</b> ou <b>Droit</b>.<br>Retouchez pour terminer (la durée est facultative).</div>'; return; }
+  const today = dayKey(Date.now()), yest = dayKey(Date.now() - 86400e3);
+  const days = new Map();
+  for (const e of es.slice(0, 400)) { const k = dayKey(e.t); if (!days.has(k)) days.set(k, []); days.get(k).push(e); }
+  let h = '';
+  for (const [k, list] of days) {
+    const nT = list.filter(e => e.type === 'tetee').length;
+    const nP = list.filter(e => e.type === 'couche' && e.pipi).length;
+    const nC = list.filter(e => e.type === 'couche' && e.caca).length;
+    const lbl = k === today ? "Aujourd'hui" : k === yest ? 'Hier' : new Date(list[0].t).toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric', month: 'short'});
+    h += '<div class="day"><b>' + lbl + '</b><span>' + nT + ' 🍼 · ' + nP + ' 💧 · ' + nC + ' 💩</span></div>';
+    for (const e of list) h += '<div class="it" data-id="' + e.id + '"><div class="h">' + hm(e.t) + '</div><div class="x">' + entryLine(e, prevG[e.id]) + '</div></div>';
+  }
+  if (es.length > 400) h += '<div class="empty">… ' + (es.length - 400) + ' entrées plus anciennes (dans le CSV)</div>';
+  $('#list').innerHTML = h;
+}
+function render() { renderStatus(); renderRunning(); renderButtons(); renderList(); }
+
+// ---------- feuilles (bottom sheets) ----------
+function openSheet(html) { $('#toast').hidden = true; $('#sheet').innerHTML = html; $('#sheet').hidden = false; $('#sheetBg').hidden = false; }
+function closeSheet() { $('#sheet').hidden = true; $('#sheetBg').hidden = true; $('#sheet').innerHTML = ''; }
+$('#sheetBg').onclick = closeSheet;
+
+function parseGrams(v) { let g = num(v); if (!(g > 0)) return null; if (g < 30) g *= 1000; g = Math.round(g); return g >= 300 && g <= 30000 ? g : null; }
+
+function openPoids() {
+  const last = lastOf('poids');
+  openSheet('<h2>⚖️ Poids</h2><label>En grammes (ou en kg : 3,45)<input type="text" inputmode="decimal" id="fG" value="' + (last ? last.g : '') + '" autocomplete="off"></label><div class="err" id="err"></div>' +
+    (last ? '<p>Dernière pesée : ' + fmtG(last.g) + ' le ' + new Date(last.t).toLocaleDateString('fr-FR') + '</p>' : '') +
+    '<div class="sb"><button id="fCancel">Fermer</button><button class="primary" id="fOk">Enregistrer</button></div>');
+  const inp = $('#fG'); inp.focus(); inp.select();
+  const ok = () => {
+    const g = parseGrams(inp.value);
+    if (g == null) { $('#err').textContent = 'Poids non reconnu (entre 300 g et 30 kg).'; return; }
+    closeSheet();
+    mutate(() => { S.entries.push({id: uid(), type: 'poids', t: Date.now(), g}); return 'Poids ' + fmtG(g) + ' noté'; });
+  };
+  $('#fOk').onclick = ok; $('#fCancel').onclick = closeSheet;
+  inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+}
+
+function openVisite() {
+  let b = ''; for (let i = 1; i <= 8; i++) b += '<button data-n="' + i + '">' + i + '</button>';
+  openSheet('<h2>👥 Visite : combien de personnes ?</h2><label>Qui (facultatif, à remplir avant de toucher le nombre)<input type="text" id="fNote" autocomplete="off"></label><div class="grid">' + b + '</div>' +
+    '<label>Plus de 8<input type="text" inputmode="numeric" id="fN" placeholder="nombre puis Entrée"></label><div class="err" id="err"></div><div class="sb"><button id="fCancel">Fermer</button></div>');
+  const save = n => {
+    const note = $('#fNote').value.trim();
+    closeSheet();
+    mutate(() => { const e = {id: uid(), type: 'visite', t: Date.now(), n}; if (note) e.note = note; S.entries.push(e); return 'Visite de ' + n + ' pers. notée'; });
+  };
+  $('#sheet').querySelectorAll('[data-n]').forEach(x => x.onclick = () => save(+x.dataset.n));
+  $('#fN').onkeydown = e => { if (e.key !== 'Enter') return; const n = Math.round(num($('#fN').value)); if (n >= 1 && n <= 200) save(n); else $('#err').textContent = 'Nombre invalide.'; };
+  $('#fCancel').onclick = closeSheet;
+}
+
+function openEdit(id) {
+  const e = S.entries.find(x => x.id === id); if (!e) return;
+  const isRun = S.running === id;
+  let f = '';
+  if (e.type === 'tetee') {
+    f = '<div class="seg" id="fSide">' + ['G', 'D'].map(s => '<button data-v="' + s + '" class="' + s + (e.side === s ? ' sel' : '') + '">' + SIDE[s] + '</button>').join('') + '</div>' +
+      '<label>Durée en minutes' + (isRun ? ' (en cours)' : ' (facultatif)') + '<input type="text" inputmode="decimal" id="fDur" value="' + (e.dur != null ? String(Math.round(e.dur / 6) / 10).replace('.', ',') : '') + '"' + (isRun ? ' disabled' : '') + '></label>';
+  } else if (e.type === 'couche') {
+    f = '<div class="seg" id="fCouche"><button data-v="pipi" class="' + (e.pipi ? 'sel' : '') + '">💧 Pipi</button><button data-v="caca" class="' + (e.caca ? 'sel' : '') + '">💩 Caca</button></div>';
+  } else if (e.type === 'poids') {
+    f = '<label>Poids en grammes<input type="text" inputmode="decimal" id="fG" value="' + e.g + '"></label>';
+  } else if (e.type === 'visite') {
+    f = '<label>Nombre de personnes<input type="text" inputmode="numeric" id="fN" value="' + e.n + '"></label>';
+  }
+  openSheet('<h2>' + TITLE[e.type] + '</h2><label>Date et heure<input type="datetime-local" id="fT" value="' + toLocalInput(e.t) + '"></label>' + f +
+    '<label>Note<input type="text" id="fNote" value="' + esc(e.note || '') + '" placeholder="facultatif" autocomplete="off"></label><div class="err" id="err"></div>' +
+    '<div class="sb"><button class="danger" id="fDel">Supprimer</button><button id="fCancel">Fermer</button><button class="primary" id="fOk">OK</button></div>');
+  const sideSeg = $('#fSide'), coucheSeg = $('#fCouche');
+  if (sideSeg) sideSeg.querySelectorAll('button').forEach(b => b.onclick = () => { sideSeg.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+  if (coucheSeg) coucheSeg.querySelectorAll('button').forEach(b => b.onclick = () => b.classList.toggle('sel'));
+  $('#fCancel').onclick = closeSheet;
+  $('#fDel').onclick = () => { closeSheet(); mutate(() => { S.entries = S.entries.filter(x => x.id !== id); if (S.running === id) S.running = null; return TITLE[e.type] + ' de ' + hm(e.t) + ' : supprimé'; }); };
+  $('#fOk').onclick = () => {
+    const err = m => { $('#err').textContent = m; };
+    const t = new Date($('#fT').value).getTime();
+    if (!isFinite(t)) return err('Date invalide.');
+    if (t > Date.now() + 60e3) return err('La date est dans le futur.');
+    const upd = {t, note: $('#fNote').value.trim()};
+    if (e.type === 'tetee') {
+      upd.side = sideSeg.querySelector('.sel').dataset.v;
+      if (!isRun) { const v = $('#fDur').value.trim(); if (v === '') upd.dur = null; else { const m = num(v); if (!(m >= 0 && m <= 300)) return err('Durée invalide.'); upd.dur = Math.round(m * 60); } }
+    } else if (e.type === 'couche') {
+      upd.pipi = !!coucheSeg.querySelector('[data-v=pipi].sel'); upd.caca = !!coucheSeg.querySelector('[data-v=caca].sel');
+      if (!upd.pipi && !upd.caca) return err('Choisir pipi et/ou caca.');
+    } else if (e.type === 'poids') { upd.g = parseGrams($('#fG').value); if (upd.g == null) return err('Poids non reconnu.'); }
+    else if (e.type === 'visite') { upd.n = Math.round(num($('#fN').value)); if (!(upd.n >= 1 && upd.n <= 200)) return err('Nombre invalide.'); }
+    closeSheet();
+    mutate(() => { const x = S.entries.find(y => y.id === id); if (!x) return false; Object.assign(x, upd); if (!x.note) delete x.note; return TITLE[e.type] + ' : modifié'; });
+  };
+}
+
+// ---------- CSV ----------
+const COLS = ['date', 'heure', 'horodatage_utc', 'type', 'sein', 'duree_min', 'pipi', 'caca', 'poids_g', 'nb_personnes', 'note', 'id'];
+const csvCell = v => { v = v == null ? '' : String(v); return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function buildCSV() {
+  const rows = [COLS.join(';')];
+  for (const e of [...S.entries].sort((a, b) => a.t - b.t)) {
+    const c = e.type === 'couche';
+    rows.push([dayKey(e.t), hm(e.t), new Date(e.t).toISOString(), e.type,
+      e.type === 'tetee' ? e.side : '',
+      e.type === 'tetee' && e.dur != null ? (e.dur / 60).toFixed(1).replace('.', ',') : '',
+      c ? (e.pipi ? 1 : 0) : '', c ? (e.caca ? 1 : 0) : '',
+      e.type === 'poids' ? e.g : '', e.type === 'visite' ? e.n : '',
+      e.note || '', e.id].map(csvCell).join(';'));
+  }
+  return '﻿' + rows.join('\r\n') + '\r\n';
+}
+function csvName() { const d = new Date(); return 'tetees_' + dayKey(d) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.csv'; }
+function markExported() { S.lastExport = Date.now(); persist(); renderStatus(); }
+function downloadCSV() {
+  const blob = new Blob([buildCSV()], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = csvName();
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  markExported(); closeSheet(); toast('CSV téléchargé (' + S.entries.length + ' entrées)');
+}
+async function shareCSV() {
+  const file = new File([buildCSV()], csvName(), {type: 'text/csv'});
+  try { await navigator.share({files: [file], title: 'Suivi tétées'}); markExported(); closeSheet(); toast('CSV partagé'); }
+  catch (e) { if (e.name !== 'AbortError') toast('Partage impossible : ' + e.message); }
+}
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ';') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c !== ''));
+}
+function importCSV(text) {
+  const rows = parseCSV(text);
+  if (!rows.length) return toast('Fichier vide.');
+  const H = rows[0].map(h => h.trim()), ix = n => H.indexOf(n);
+  if (ix('horodatage_utc') < 0 || ix('type') < 0) return toast('Ce fichier ne vient pas de cette appli (colonnes manquantes).');
+  const have = new Set(S.entries.map(e => e.id));
+  let added = 0, dup = 0, bad = 0; const fresh = [];
+  for (const r of rows.slice(1)) {
+    const g = n => (ix(n) >= 0 ? (r[ix(n)] || '').trim() : '');
+    const t = Date.parse(g('horodatage_utc')), type = g('type'), id = g('id') || uid();
+    if (!isFinite(t) || !TITLE[type]) { bad++; continue; }
+    if (have.has(id)) { dup++; continue; }
+    const e = {id, type, t};
+    if (type === 'tetee') { e.side = g('sein') === 'D' ? 'D' : g('sein') === 'G' ? 'G' : null; const m = num(g('duree_min')); e.dur = isFinite(m) ? Math.round(m * 60) : null; if (!e.side) { bad++; continue; } }
+    if (type === 'couche') { e.pipi = g('pipi') === '1'; e.caca = g('caca') === '1'; if (!e.pipi && !e.caca) { bad++; continue; } }
+    if (type === 'poids') { e.g = parseGrams(g('poids_g')); if (e.g == null) { bad++; continue; } }
+    if (type === 'visite') { e.n = Math.round(num(g('nb_personnes'))); if (!(e.n >= 1)) { bad++; continue; } }
+    if (g('note')) e.note = g('note');
+    have.add(id); fresh.push(e); added++;
+  }
+  closeSheet();
+  mutate(() => { S.entries.push(...fresh); return added + ' importées · ' + dup + ' déjà présentes' + (bad ? ' · ' + bad + ' lignes invalides ignorées' : ''); });
+}
+$('#importFile').onchange = ev => {
+  const f = ev.target.files[0]; ev.target.value = '';
+  if (!f) return;
+  f.text().then(importCSV).catch(e => toast('Lecture impossible : ' + e.message));
+};
+
+function openMenu() {
+  const canShare = !!(navigator.canShare && navigator.canShare({files: [new File(['x'], 'x.csv', {type: 'text/csv'})]}));
+  const le = S.lastExport ? new Date(S.lastExport).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}) : 'jamais';
+  openSheet('<h2>Données</h2><p>' + S.entries.length + ' entrées, enregistrées uniquement sur ce téléphone (aucun compte, rien n\'est envoyé). Dernier export : <b>' + le + '</b>.</p>' +
+    '<div class="stack"><button class="primary" id="mDl">⬇️ Télécharger le CSV</button>' +
+    (canShare ? '<button id="mShare">📤 Partager le CSV (mail, Drive, WhatsApp…)</button>' : '') +
+    '<button id="mImp">📥 Importer un CSV (restaurer ou fusionner un autre téléphone)</button>' +
+    '<button class="danger" id="mClr">🗑 Tout effacer</button><button id="mClose">Fermer</button></div>');
+  $('#mDl').onclick = downloadCSV;
+  if (canShare) $('#mShare').onclick = shareCSV;
+  $('#mImp').onclick = () => $('#importFile').click();
+  $('#mClose').onclick = closeSheet;
+  $('#mClr').onclick = () => {
+    if (!confirm('Effacer les ' + S.entries.length + ' entrées de ce téléphone ?\nPensez à exporter le CSV avant.')) return;
+    closeSheet(); mutate(() => { S.entries = []; S.running = null; return 'Tout est effacé'; });
+  };
+}
+
+// ---------- branchements ----------
+$('#bG').onclick = () => tapSide('G');
+$('#bD').onclick = () => tapSide('D');
+$('#rStop').onclick = () => { const r = run(); if (r) tapSide(r.side); };
+$('#rMinus').onclick = () => mutate(() => { const r = run(); if (!r) return false; r.t -= 5 * 60e3; return 'Début avancé à ' + hm(r.t); });
+let lastCouche = 0;
+document.querySelectorAll('[data-couche]').forEach(b => b.onclick = () => {
+  if (Date.now() - lastCouche < 1000) return;
+  lastCouche = Date.now();
+  const k = b.dataset.couche;
+  mutate(() => { S.entries.push({id: uid(), type: 'couche', t: Date.now(), pipi: k !== 'caca', caca: k !== 'pipi'}); return (k === 'both' ? 'Pipi + caca' : k === 'pipi' ? 'Pipi' : 'Caca') + ' noté à ' + hm(Date.now()); });
+});
+$('#bPoids').onclick = openPoids;
+$('#bVisite').onclick = openVisite;
+$('#menuBtn').onclick = openMenu;
+$('#list').onclick = ev => { const it = ev.target.closest('.it'); if (it) openEdit(it.dataset.id); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { S = load(); checkStale(); render(); } });
+window.addEventListener('storage', ev => { if (ev.key === KEY) { S = load(); render(); } });
+setInterval(() => { renderRunning(); renderStatus(); checkStale(); }, 1000);
+
+checkStale(); render();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker non enregistré', e));
+</script>
+</body>
+</html>
