@@ -367,9 +367,11 @@ function renderList() {
   const days = new Map();
   for (const e of es.slice(0, 400)) { const k = dayKey(e.t); if (!days.has(k)) days.set(k, []); days.get(k).push(e); }
   const st = S.settings;
+  // Une tétée = passages au sein à moins de 30 min d'écart (même règle que l'analyse).
+  const nSes = {}; for (const x of Analyse.sessions(S.entries)) { const k = dayKey(x.t); nSes[k] = (nSes[k] || 0) + 1; }
   let h = '';
   for (const [k, list] of days) {
-    const nT = list.filter(e => e.type === 'tetee').length;
+    const nT = nSes[k] || 0;
     const nP = list.filter(e => e.type === 'couche' && e.pipi).length;
     const nC = list.filter(e => e.type === 'couche' && e.caca).length;
     const ml = list.filter(e => e.type === 'biberon').reduce((a, e) => a + e.ml, 0);
