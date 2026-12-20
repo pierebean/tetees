@@ -12,45 +12,53 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Tétées</title>
 <style>
-:root{--bg:#111318;--card:#1b1f27;--card2:#262c38;--tx:#e9ecf2;--mu:#8b93a4;--g:#5aa2ff;--d:#ff9a5c;--ok:#4cc38a;--bad:#ff6b6b;color-scheme:dark}
+:root{--bg:#111318;--card:#1b1f27;--card2:#262c38;--tx:#e9ecf2;--mu:#8b93a4;--g:#5aa2ff;--d:#ff9a5c;--ok:#4cc38a;--bad:#ff6b6b;--gr:#262c38;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);overscroll-behavior:none}
-button{font:inherit;color:inherit;border:0;border-radius:16px;background:var(--card2);touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;border-radius:14px;background:var(--card2);touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
 button:active{transform:scale(.97);filter:brightness(1.25)}
 button:disabled{opacity:.4}
-header{display:flex;align-items:flex-start;gap:8px;padding:12px 14px 8px}
+header{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 6px}
 #status{flex:1;min-width:0}
-#status .l1{font-size:20px}
+#status .l1{font-size:19px}
 #status .l2{color:var(--mu);font-size:14px;margin-top:3px}
-#menuBtn{width:48px;height:48px;font-size:24px;position:relative;background:var(--card);flex:none}
-#badge{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
-#running{margin:0 12px 8px;padding:12px 14px;border-radius:18px;background:var(--card);display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 10px}
+.hb{width:46px;height:46px;font-size:22px;position:relative;background:var(--card);flex:none}
+#badge{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--mu)}
+#today{margin:0 12px 6px;display:flex;flex-direction:column;gap:6px}
+#today:empty{display:none}
+.rem{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:12px;background:var(--card);text-align:left;font-size:15px}
+.rem span{flex:1}.rem b{font-weight:600;color:var(--g);font-size:14px}
+.rep{color:var(--mu);font-size:13px;padding:0 4px}
+#running{margin:0 12px 6px;padding:10px 12px;border-radius:16px;background:var(--card);display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px}
 #running.G{box-shadow:inset 5px 0 var(--g)}#running.D{box-shadow:inset 5px 0 var(--d)}
 #rSide{color:var(--mu);font-size:15px}
-#rTime{font-size:40px;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
-.rbtns{grid-column:1/-1;display:flex;gap:8px}.rbtns button{flex:1;height:48px}
+#rTime{font-size:36px;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+#running.paused #rTime{opacity:.45}
+.rbtns{grid-column:1/-1;display:flex;gap:8px}.rbtns button{flex:1;height:46px}
 main{flex:1;overflow-y:auto;padding:0 12px 8px;-webkit-overflow-scrolling:touch}
 .day{position:sticky;top:0;background:var(--bg);padding:10px 2px 6px;color:var(--mu);font-size:13px;display:flex;justify-content:space-between;gap:8px}
 .day b{color:var(--tx);font-weight:600}
-.it{display:flex;gap:12px;align-items:center;padding:11px 12px;margin-bottom:6px;border-radius:12px;background:var(--card)}
+.it{display:flex;gap:12px;align-items:center;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:var(--card)}
 .it .h{font-variant-numeric:tabular-nums;color:var(--mu);width:44px;flex:none}
 .it .x{flex:1;min-width:0}
 .it .n{color:var(--mu);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip{display:inline-block;padding:0 8px;border-radius:99px;font-weight:700;font-size:13px;line-height:20px;color:#111}
 .chip.G{background:var(--g)}.chip.D{background:var(--d)}
-.empty{color:var(--mu);text-align:center;padding:40px 20px}
-footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #222833;display:flex;flex-direction:column;gap:8px}
-.row{display:flex;gap:8px}.row>button{flex:1;height:58px;font-size:17px}
-.row.big>button{height:112px;font-size:26px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.side small{font-size:12px;font-weight:600;opacity:.9;text-transform:uppercase;letter-spacing:.06em;min-height:15px}
+.empty{color:var(--mu);text-align:center;padding:36px 20px}
+footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #222833;display:flex;flex-direction:column;gap:7px}
+.row{display:flex;gap:7px}.row>button{flex:1;height:52px;font-size:16px}
+.row.big>button{height:80px;font-size:23px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.row.small>button{height:54px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 2px}
+.row.small>button i{font-style:normal;font-size:20px}
+.side small{font-size:11px;font-weight:600;opacity:.9;text-transform:uppercase;letter-spacing:.06em;min-height:13px}
 .side.G{border:3px solid var(--g);color:var(--g);background:transparent}
 .side.D{border:3px solid var(--d);color:var(--d);background:transparent}
 .side.G.rec{background:var(--g);color:#0b1220}.side.D.rec{background:var(--d);color:#1f0f04}
 .side.on{animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{filter:brightness(.75)}}
-#sheetBg{position:fixed;inset:0;background:#000a;z-index:10}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto}
+#sheetBg{position:fixed;inset:0;background:#000a;z-index:20}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto}
 #sheet h2{margin:0 0 12px;font-size:20px}
 #sheet p{color:var(--mu);font-size:14px;margin:6px 0}
 #sheet label{display:block;margin:12px 0;color:var(--mu);font-size:14px}
@@ -59,26 +67,38 @@ footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px 
 .sb{display:flex;gap:8px;margin-top:14px}.sb button{flex:1;height:56px;font-size:17px}
 .primary{background:var(--ok);color:#06140d;font-weight:700}
 .danger{background:#3a1d22;color:var(--bad)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid button{height:66px;font-size:26px;font-weight:700}
-.seg{display:flex;gap:8px;margin:10px 0}.seg button{flex:1;height:52px;border:2px solid transparent}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid button{height:62px;font-size:22px;font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.seg button{flex:1;min-width:30%;height:50px;border:2px solid transparent}
 .seg button.sel{border-color:var(--tx);font-weight:700}
 .seg button.sel.G{background:var(--g);color:#0b1220;border-color:var(--g)}.seg button.sel.D{background:var(--d);color:#1f0f04;border-color:var(--d)}
-.stack button{display:block;width:100%;height:56px;margin-top:8px;text-align:left;padding:0 16px;font-size:17px}
-#toast{position:fixed;left:12px;right:12px;z-index:20;background:#2f3644;border-radius:14px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px #0008}
-#toast[hidden],#sheet[hidden],#sheetBg[hidden],#running[hidden]{display:none}
+.stack button{display:block;width:100%;height:54px;margin-top:8px;text-align:left;padding:0 16px;font-size:17px}
+#toast{position:fixed;left:12px;right:12px;z-index:30;background:#2f3644;border-radius:14px;padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px #0008}
+#toast[hidden],#sheet[hidden],#sheetBg[hidden],#running[hidden],#page[hidden]{display:none}
 #toastMsg{flex:1;font-size:15px}
 #toastUndo{height:44px;padding:0 16px;background:transparent;color:var(--g);font-weight:700}
+#page{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+#page .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#page h1{font-size:22px;margin:0}#page h3{font-size:16px;margin:22px 0 4px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--card);border-radius:12px;padding:10px 12px}.kpi span{display:block;font-size:12px;color:var(--mu)}.kpi b{display:block;font-size:21px;font-weight:600;margin:2px 0}
+.cap{font-size:12px;color:var(--mu);margin:2px 0 0}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mu);margin:2px 0 4px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.ch{width:100%;height:auto;display:block}.ch .gr{stroke:var(--gr);stroke-width:1}.ch text{fill:var(--mu);font-size:11px}
+.note{background:var(--card);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px}
+.small{font-size:12px;color:var(--mu)}
 </style>
 </head>
 <body>
 <header>
   <div id="status"></div>
-  <button id="menuBtn" aria-label="Données et export">⋯<span id="badge" hidden></span></button>
+  <button class="hb" id="anaBtn" aria-label="Analyse">📊</button>
+  <button class="hb" id="menuBtn" aria-label="Données, export et réglages">⋯<span id="badge" hidden></span></button>
 </header>
+<div id="today"></div>
 <section id="running" hidden>
   <div id="rSide"></div>
   <div id="rTime">00:00</div>
-  <div class="rbtns"><button id="rMinus">−5 min</button><button id="rStop">■ Terminer</button></div>
+  <div class="rbtns"><button id="rMinus">−5 min</button><button id="rPause">⏸ Pause</button><button id="rStop">■ Terminer</button></div>
 </section>
 <main id="list"></main>
 <footer id="foot">
@@ -91,50 +111,76 @@ footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px 
     <button data-couche="caca">💩 Caca</button>
     <button data-couche="both">💧💩 Les 2</button>
   </div>
-  <div class="row">
-    <button id="bPoids">⚖️ Poids</button>
-    <button id="bVisite">👥 Visite</button>
+  <div class="row small">
+    <button id="bPoids"><i>⚖️</i>Poids</button>
+    <button id="bBib"><i>🍼</i>Biberon</button>
+    <button id="bVit"><i>💊</i>Vit. D</button>
+    <button id="bBain"><i>🛁</i>Bain</button>
+    <button id="bVisite"><i>👥</i>Visite</button>
   </div>
 </footer>
+<div id="page" hidden></div>
 <div id="sheetBg" hidden></div>
 <div id="sheet" hidden></div>
 <div id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Annuler</button></div>
 <input type="file" id="importFile" accept=".csv,text/csv,text/plain" hidden>
 
+<script src="analyse.js"></script>
 <script>
 'use strict';
 const KEY = 'bebe.v1';
+const DAY = 86400e3;
 const STALE_MS = 3 * 3600e3;          // chrono oublié au-delà de 3 h
-const EXPORT_REMIND_MS = 3 * 86400e3; // pastille rouge si pas d'export depuis 3 jours
+const EXPORT_REMIND_MS = 3 * DAY;     // pastille sur ⋯ si pas d'export depuis 3 jours
 const SIDE = {G: 'Gauche', D: 'Droit'};
-const TITLE = {tetee: 'Tétée', couche: 'Couche', poids: 'Poids', visite: 'Visite'};
+const TITLE = {tetee: 'Tétée', couche: 'Couche', poids: 'Poids', visite: 'Visite', biberon: 'Biberon', vitamine: 'Vitamine D', bain: 'Bain'};
+const DEFAULTS = {naissance: null, poidsNaissance: null, vitHeure: 10, bainJours: 4};
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2, '0');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const hm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const sod = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const calDays = (a, b) => Math.round((sod(b) - sod(a)) / DAY);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const num = s => parseFloat(String(s ?? '').replace(/\s/g, '').replace(',', '.'));
-const fmtG = g => String(g).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' g';
+const fmtG = g => String(Math.round(g)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + ' g';
+const fr = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('fr-FR');
 function fmtDur(s) { if (s == null) return ''; const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + pad(m % 60); }
 function clock(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + pad(m) : pad(m)) + ':' + pad(x); }
 function ago(t) { const m = Math.floor((Date.now() - t) / 60000); if (m < 1) return "à l'instant"; if (m < 60) return 'il y a ' + m + ' min'; return 'il y a ' + Math.floor(m / 60) + ' h ' + pad(m % 60); }
 function toLocalInput(t) { const d = new Date(t); return dayKey(t) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
 function buzz() { try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }
+const guards = {};
+function once(key, ms = 1000) { if (Date.now() - (guards[key] || 0) < ms) return false; guards[key] = Date.now(); return true; } // anti double-appui
 
 // ---------- stockage ----------
+function migrate(s) {
+  if ((s.v || 1) < 2) {
+    for (const e of s.entries) {
+      // v1 : le bouton « Caca » enregistrait pipi = 0 sans le savoir ; c'est en réalité inconnu.
+      if (e.type === 'couche' && e.caca && e.pipi === false) e.pipi = null;
+      // v1 : la balance était écrite dans la note de la pesée.
+      if (e.type === 'poids' && e.note && !e.balance) { e.balance = e.note; delete e.note; }
+    }
+    s.v = 2;
+  }
+  s.settings = Object.assign({}, DEFAULTS, s.settings || {});
+  return s;
+}
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s && Array.isArray(s.entries)) return Object.assign({entries: [], running: null, lastExport: null}, s);
+    if (s && Array.isArray(s.entries)) return migrate(Object.assign({entries: [], running: null, lastExport: null}, s));
   } catch (e) { console.error('Lecture des données impossible', e); }
-  return {entries: [], running: null, lastExport: null};
+  return {v: 2, entries: [], running: null, lastExport: null, settings: Object.assign({}, DEFAULTS)};
 }
 let S = load();
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { alert('Sauvegarde impossible sur ce téléphone : ' + e.message + '\nExportez le CSV maintenant.'); }
 }
+persist(); // enregistre la migration éventuelle
 
 // ---------- annulation ----------
 let undoSnap = null, toastTimer = null;
@@ -152,7 +198,7 @@ $('#toastUndo').onclick = () => {
   S = JSON.parse(undoSnap); undoSnap = null; persist(); render();
   $('#toast').hidden = true; buzz();
 };
-// Applique une modification ; fn renvoie le message du toast (ou false pour annuler).
+// Applique une modification ; fn renvoie le message du toast (ou false pour ne rien faire).
 function mutate(fn) {
   const snap = JSON.stringify(S);
   const msg = fn();
@@ -160,21 +206,26 @@ function mutate(fn) {
   persist(); render(); buzz();
   if (msg) toast(msg, snap);
 }
+function add(e) { S.entries.push(Object.assign({id: uid(), t: Date.now()}, e)); }
 
-// ---------- tétées ----------
+// ---------- tétées (chrono avec pause) ----------
 const run = () => S.running ? (S.entries.find(e => e.id === S.running) || null) : null;
+function pausedMs(r, now = Date.now()) { return (r.pauseMs || 0) + (r.pausedAt ? now - r.pausedAt : 0); }
+function activeMs(r, now = Date.now()) { return Math.max(0, now - r.t - pausedMs(r, now)); }
 function stopRun() {
   const r = run();
-  if (r) r.dur = Math.max(0, Math.round((Date.now() - r.t) / 1000));
+  if (r) {
+    const now = Date.now(), p = pausedMs(r, now);
+    r.dur = Math.round(activeMs(r, now) / 1000);
+    if (p > 0) r.pause = Math.round(p / 1000);
+    delete r.pauseMs; delete r.pausedAt;
+  }
   S.running = null;
   return r;
 }
 function lastOf(type) { let l = null; for (const e of S.entries) if (e.type === type && (!l || e.t > l.t)) l = e; return l; }
-let lastTap = 0;
 function tapSide(side) {
-  // Anti double-appui : un 2e toucher dans la seconde est ignoré.
-  if (Date.now() - lastTap < 1000) return;
-  lastTap = Date.now();
+  if (!once('side')) return;
   const r = run();
   if (r && r.side === side) { mutate(() => { const e = stopRun(); return 'Tétée ' + SIDE[side].toLowerCase() + ' terminée · ' + fmtDur(e.dur); }); return; }
   mutate(() => {
@@ -184,36 +235,104 @@ function tapSide(side) {
     return (prev ? 'Changement → ' : 'Tétée ') + SIDE[side].toLowerCase() + ' à ' + hm(e.t);
   });
 }
+function togglePause() {
+  if (!once('pause', 600)) return;
+  mutate(() => {
+    const r = run(); if (!r) return false;
+    if (r.pausedAt) { r.pauseMs = (r.pauseMs || 0) + Date.now() - r.pausedAt; delete r.pausedAt; return 'Tétée reprise'; }
+    r.pausedAt = Date.now(); return 'Tétée en pause';
+  });
+}
 function checkStale() {
   const r = run();
   if (r && Date.now() - r.t > STALE_MS) {
-    S.running = null; persist();
+    S.running = null; delete r.pauseMs; delete r.pausedAt; persist();
     toast('Chrono arrêté : en cours depuis plus de 3 h (oublié ?). Durée laissée vide, touchez la tétée pour la corriger.');
   }
 }
+
+// ---------- rappels et repères ----------
+function reminders() {
+  const now = Date.now(), st = S.settings, out = [];
+  const today = sod(now);
+  const vit = S.entries.some(e => e.type === 'vitamine' && e.t >= today);
+  if (!vit && new Date(now).getHours() >= st.vitHeure) out.push({id: 'vit', txt: '💊 Vitamine D : pas encore notée aujourd’hui', act: 'Donnée'});
+  const bain = lastOf('bain');
+  const ref = bain ? bain.t : (S.entries.length ? Math.min(...S.entries.map(e => e.t)) : null);
+  if (ref != null) {
+    const j = calDays(ref, now);
+    if (j >= st.bainJours) out.push({id: 'bain', txt: '🛁 ' + (bain ? 'Dernier bain il y a ' + j + ' jours' : 'Pas de bain noté depuis ' + j + ' jours'), act: 'Bain fait'});
+  }
+  const p = lastOf('poids');
+  if ((p && now - p.t > 7 * DAY) || (!p && st.naissance && now - st.naissance > 7 * DAY)) out.push({id: 'poids', txt: '⚖️ Une pesée cette semaine affinerait l’analyse', act: 'Peser'});
+  return out;
+}
+// Repères : n'apparaissent que si le signal est solide ; formulés sans alarme.
+function reperes(W) {
+  const now = Date.now(), st = S.settings, out = [];
+  if (W && W.vitesse && W.n >= 3 && W.vitesse.pSous20 > 0.8)
+    out.push('Prise de poids un peu plus lente que sa courbe : à mentionner à la sage-femme ou au pédiatre au prochain rendez-vous.');
+  const F = feedsForDays();
+  const comp = F ? F.jours.filter(j => j.complet) : [];
+  const last2 = comp.slice(-2);
+  if (last2.length === 2 && last2.every(j => j.notees < 8))
+    out.push('Moins de 8 tétées notées hier et avant-hier : oubli de saisie, ou à mentionner au prochain rendez-vous.');
+  const ageJ = st.naissance ? (now - st.naissance) / DAY : null;
+  const couches = S.entries.filter(e => e.type === 'couche');
+  const lastCaca = couches.filter(e => e.caca).reduce((m, e) => Math.max(m, e.t), 0);
+  const suivi = couches.length && now - Math.min(...couches.map(e => e.t)) > 3 * DAY;
+  if (suivi && (ageJ == null || ageJ < 42) && now - lastCaca > 3 * DAY)
+    out.push('Pas de selle notée depuis 3 jours. Les oublis de saisie sont fréquents ; à mentionner si c’est bien le cas.');
+  if (!out.length && comp.length) out.push('Tétées, selles et poids dans les repères habituels.');
+  return out;
+}
+function feedsForDays() {
+  const tetees = S.entries.filter(e => e.type === 'tetee');
+  if (!tetees.length) return null;
+  return Analyse.feedsModel(S.entries, {debut: Math.min(...S.entries.map(e => e.t)), maintenant: Date.now()});
+}
+function weightNow() {
+  const st = S.settings;
+  if (!st.naissance || !st.poidsNaissance) return null;
+  const pesees = S.entries.filter(e => e.type === 'poids').map(e => ({t: e.t, g: e.g, balance: e.balance || null}));
+  return Analyse.weightModel({naissance: st.naissance, poidsNaissance: st.poidsNaissance, pesees, maintenant: Date.now()});
+}
+function remAction(id) {
+  if (id === 'vit') return logSimple('vitamine', 'Vitamine D notée');
+  if (id === 'bain') return logSimple('bain', 'Bain noté');
+  if (id === 'poids') return openPoids();
+}
+function logSimple(type, msg) { if (!once(type)) return; mutate(() => { add({type}); return msg + ' à ' + hm(Date.now()); }); }
 
 // ---------- affichage ----------
 function renderStatus() {
   const r = run(), last = lastOf('tetee'), lastC = lastOf('couche');
   let l1, l2 = [];
-  if (r) l1 = '🍼 Tétée en cours depuis ' + hm(r.t);
+  if (r) l1 = '🤱 Tétée ' + (r.pausedAt ? 'en pause' : 'en cours') + ' depuis ' + hm(r.t);
   else if (last) {
-    l1 = '🍼 <b>' + ago(last.t) + '</b> <span class="chip ' + last.side + '">' + last.side + '</span>' + (last.dur != null ? ' ' + fmtDur(last.dur) : '');
+    l1 = '🤱 <b>' + ago(last.t) + '</b> <span class="chip ' + last.side + '">' + last.side + '</span>' + (last.dur != null ? ' ' + fmtDur(last.dur) : '');
     l2.push('dernière à ' + hm(last.t));
-  } else l1 = '🍼 Aucune tétée notée';
+  } else l1 = '🤱 Aucune tétée notée';
   if (lastC) l2.push('couche ' + ago(lastC.t));
   const html = '<div class="l1">' + l1 + '</div><div class="l2">' + (l2.join(' · ') || '&nbsp;') + '</div>';
   if ($('#status').innerHTML !== html) $('#status').innerHTML = html;
-  const stale = S.entries.length && (!S.lastExport || Date.now() - S.lastExport > EXPORT_REMIND_MS);
-  $('#badge').hidden = !stale;
+  $('#badge').hidden = !(S.entries.length && (!S.lastExport || Date.now() - S.lastExport > EXPORT_REMIND_MS));
+}
+function renderToday() {
+  let h = reminders().map(r => '<button class="rem" data-rem="' + r.id + '"><span>' + r.txt + '</span><b>' + r.act + '</b></button>').join('');
+  let rp = [];
+  try { rp = reperes(weightNow()); } catch (e) { console.error(e); }
+  if (rp.length) h += '<div class="rep">' + esc(rp[0]) + '</div>';
+  if ($('#today').innerHTML !== h) $('#today').innerHTML = h;
 }
 function renderRunning() {
   const r = run();
   $('#running').hidden = !r;
   if (!r) return;
-  $('#running').className = r.side;
-  $('#rSide').textContent = 'Tétée ' + SIDE[r.side].toLowerCase() + ' · début ' + hm(r.t);
-  $('#rTime').textContent = clock(Math.max(0, Math.floor((Date.now() - r.t) / 1000)));
+  $('#running').className = r.side + (r.pausedAt ? ' paused' : '');
+  $('#rSide').textContent = 'Tétée ' + SIDE[r.side].toLowerCase() + ' · début ' + hm(r.t) + (r.pausedAt ? ' · en pause' : '');
+  $('#rTime').textContent = clock(Math.floor(activeMs(r) / 1000));
+  $('#rPause').textContent = r.pausedAt ? '▶ Reprendre' : '⏸ Pause';
 }
 function renderButtons() {
   const r = run(), last = lastOf('tetee');
@@ -221,7 +340,7 @@ function renderButtons() {
   for (const s of ['G', 'D']) {
     const b = $('#b' + s), mine = r && r.side === s;
     b.classList.toggle('rec', s === rec || !!mine);
-    b.classList.toggle('on', !!mine);
+    b.classList.toggle('on', !!mine && !r.pausedAt);
     b.innerHTML = r
       ? (mine ? '<small>Terminer</small>■ ' + SIDE[s] : '<small>Changer de sein</small>⇄ ' + SIDE[s])
       : '<small>' + (s === rec ? 'Conseillé' : '') + '</small>' + SIDE[s];
@@ -229,10 +348,13 @@ function renderButtons() {
 }
 function entryLine(e, prevG) {
   let x = '';
-  if (e.type === 'tetee') x = '🍼 <span class="chip ' + e.side + '">' + e.side + '</span> ' + SIDE[e.side] + (S.running === e.id ? ' · <b>en cours</b>' : e.dur != null ? ' · ' + fmtDur(e.dur) : '');
+  if (e.type === 'tetee') x = '🤱 <span class="chip ' + e.side + '">' + e.side + '</span> ' + SIDE[e.side] + (S.running === e.id ? ' · <b>en cours</b>' : e.dur != null ? ' · ' + fmtDur(e.dur) : '') + (e.pause ? ' <span class="n" style="display:inline">(pause ' + fmtDur(e.pause) + ')</span>' : '');
   else if (e.type === 'couche') x = e.pipi && e.caca ? '💧💩 Pipi + caca' : e.caca ? '💩 Caca' : '💧 Pipi';
-  else if (e.type === 'poids') { x = '⚖️ ' + fmtG(e.g); if (prevG != null) { const d = e.g - prevG; x += ' <span class="n">(' + (d >= 0 ? '+' : '−') + Math.abs(d) + ' g)</span>'; } }
+  else if (e.type === 'poids') { x = '⚖️ ' + fmtG(e.g); if (prevG != null) { const d = e.g - prevG; x += ' <span class="n" style="display:inline">(' + (d >= 0 ? '+' : '−') + Math.abs(d) + ' g)</span>'; } if (e.balance) x += ' <span class="n" style="display:inline">· ' + esc(e.balance) + '</span>'; }
   else if (e.type === 'visite') x = '👥 Visite · ' + e.n + ' pers.';
+  else if (e.type === 'biberon') x = '🍼 Biberon · ' + e.ml + ' ml';
+  else if (e.type === 'vitamine') x = '💊 Vitamine D';
+  else if (e.type === 'bain') x = '🛁 Bain';
   return x + (e.note ? '<div class="n">' + esc(e.note) + '</div>' : '');
 }
 function renderList() {
@@ -241,58 +363,75 @@ function renderList() {
   for (const e of asc) if (e.type === 'poids') { prevG[e.id] = lg; lg = e.g; }
   const es = asc.reverse();
   if (!es.length) { $('#list').innerHTML = '<div class="empty">Rien de noté pour l\'instant.<br><br>Au début d\'une tétée, touchez <b>Gauche</b> ou <b>Droit</b>.<br>Retouchez pour terminer (la durée est facultative).</div>'; return; }
-  const today = dayKey(Date.now()), yest = dayKey(Date.now() - 86400e3);
+  const today = dayKey(Date.now()), yest = dayKey(Date.now() - DAY);
   const days = new Map();
   for (const e of es.slice(0, 400)) { const k = dayKey(e.t); if (!days.has(k)) days.set(k, []); days.get(k).push(e); }
+  const st = S.settings;
   let h = '';
   for (const [k, list] of days) {
     const nT = list.filter(e => e.type === 'tetee').length;
     const nP = list.filter(e => e.type === 'couche' && e.pipi).length;
     const nC = list.filter(e => e.type === 'couche' && e.caca).length;
-    const lbl = k === today ? "Aujourd'hui" : k === yest ? 'Hier' : new Date(list[0].t).toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric', month: 'short'});
-    h += '<div class="day"><b>' + lbl + '</b><span>' + nT + ' 🍼 · ' + nP + ' 💧 · ' + nC + ' 💩</span></div>';
+    const ml = list.filter(e => e.type === 'biberon').reduce((a, e) => a + e.ml, 0);
+    let lbl = k === today ? "Aujourd'hui" : k === yest ? 'Hier' : new Date(list[0].t).toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric', month: 'short'});
+    if (st.naissance) lbl += ' · J' + calDays(st.naissance, list[0].t);
+    h += '<div class="day"><b>' + lbl + '</b><span>' + nT + ' 🤱' + (ml ? ' · ' + ml + ' ml 🍼' : '') + ' · ' + nP + ' 💧 · ' + nC + ' 💩</span></div>';
     for (const e of list) h += '<div class="it" data-id="' + e.id + '"><div class="h">' + hm(e.t) + '</div><div class="x">' + entryLine(e, prevG[e.id]) + '</div></div>';
   }
   if (es.length > 400) h += '<div class="empty">… ' + (es.length - 400) + ' entrées plus anciennes (dans le CSV)</div>';
   $('#list').innerHTML = h;
 }
-function render() { renderStatus(); renderRunning(); renderButtons(); renderList(); }
+function render() { renderStatus(); renderToday(); renderRunning(); renderButtons(); renderList(); }
 
 // ---------- feuilles (bottom sheets) ----------
 function openSheet(html) { $('#toast').hidden = true; $('#sheet').innerHTML = html; $('#sheet').hidden = false; $('#sheetBg').hidden = false; }
 function closeSheet() { $('#sheet').hidden = true; $('#sheetBg').hidden = true; $('#sheet').innerHTML = ''; }
 $('#sheetBg').onclick = closeSheet;
-
 function parseGrams(v) { let g = num(v); if (!(g > 0)) return null; if (g < 30) g *= 1000; g = Math.round(g); return g >= 300 && g <= 30000 ? g : null; }
+function balances() { const b = []; for (const e of [...S.entries].sort((x, y) => y.t - x.t)) if (e.type === 'poids' && e.balance && !b.includes(e.balance)) b.push(e.balance); return b; }
 
 function openPoids() {
-  const last = lastOf('poids');
-  openSheet('<h2>⚖️ Poids</h2><label>En grammes (ou en kg : 3,45)<input type="text" inputmode="decimal" id="fG" value="' + (last ? last.g : '') + '" autocomplete="off"></label><div class="err" id="err"></div>' +
-    (last ? '<p>Dernière pesée : ' + fmtG(last.g) + ' le ' + new Date(last.t).toLocaleDateString('fr-FR') + '</p>' : '') +
+  const last = lastOf('poids'), bals = balances();
+  let sel = bals[0] || '';
+  const segs = () => bals.map(b => '<button data-b="' + esc(b) + '" class="' + (b === sel ? 'sel' : '') + '">' + esc(b) + '</button>').join('');
+  openSheet('<h2>⚖️ Poids</h2><label>En grammes (ou en kg : 3,45)<input type="text" inputmode="decimal" id="fG" value="' + (last ? last.g : '') + '" autocomplete="off"></label>' +
+    '<label>Balance' + (bals.length ? '<div class="seg" id="fBal">' + segs() + '</div>' : '') + '<input type="text" id="fBalNew" placeholder="' + (bals.length ? 'autre balance (facultatif)' : 'nom de la balance (facultatif)') + '" autocomplete="off"></label>' +
+    '<div class="err" id="err"></div>' +
+    (last ? '<p>Dernière pesée : ' + fmtG(last.g) + ' le ' + new Date(last.t).toLocaleDateString('fr-FR') + (last.balance ? ' (' + esc(last.balance) + ')' : '') + '</p>' : '') +
     '<div class="sb"><button id="fCancel">Fermer</button><button class="primary" id="fOk">Enregistrer</button></div>');
+  const bal = $('#fBal');
+  if (bal) bal.onclick = ev => { const b = ev.target.closest('[data-b]'); if (!b) return; sel = sel === b.dataset.b ? '' : b.dataset.b; bal.innerHTML = segs(); };
   const inp = $('#fG'); inp.focus(); inp.select();
   const ok = () => {
     const g = parseGrams(inp.value);
     if (g == null) { $('#err').textContent = 'Poids non reconnu (entre 300 g et 30 kg).'; return; }
+    const balance = $('#fBalNew').value.trim() || sel || null;
     closeSheet();
-    mutate(() => { S.entries.push({id: uid(), type: 'poids', t: Date.now(), g}); return 'Poids ' + fmtG(g) + ' noté'; });
+    mutate(() => { add({type: 'poids', g, balance}); return 'Poids ' + fmtG(g) + ' noté' + (balance ? ' (' + balance + ')' : ''); });
   };
   $('#fOk').onclick = ok; $('#fCancel').onclick = closeSheet;
   inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
 }
 
-function openVisite() {
-  let b = ''; for (let i = 1; i <= 8; i++) b += '<button data-n="' + i + '">' + i + '</button>';
-  openSheet('<h2>👥 Visite : combien de personnes ?</h2><label>Qui (facultatif, à remplir avant de toucher le nombre)<input type="text" id="fNote" autocomplete="off"></label><div class="grid">' + b + '</div>' +
-    '<label>Plus de 8<input type="text" inputmode="numeric" id="fN" placeholder="nombre puis Entrée"></label><div class="err" id="err"></div><div class="sb"><button id="fCancel">Fermer</button></div>');
-  const save = n => {
-    const note = $('#fNote').value.trim();
-    closeSheet();
-    mutate(() => { const e = {id: uid(), type: 'visite', t: Date.now(), n}; if (note) e.note = note; S.entries.push(e); return 'Visite de ' + n + ' pers. notée'; });
-  };
-  $('#sheet').querySelectorAll('[data-n]').forEach(x => x.onclick = () => save(+x.dataset.n));
-  $('#fN').onkeydown = e => { if (e.key !== 'Enter') return; const n = Math.round(num($('#fN').value)); if (n >= 1 && n <= 200) save(n); else $('#err').textContent = 'Nombre invalide.'; };
+function openGrid(title, values, unit, onPick, extra) {
+  let b = ''; for (const v of values) b += '<button data-n="' + v + '">' + v + '</button>';
+  openSheet('<h2>' + title + '</h2>' + (extra || '') + '<div class="grid">' + b + '</div>' +
+    '<label>Autre valeur' + unit + '<input type="text" inputmode="numeric" id="fN" placeholder="nombre puis Entrée"></label><div class="err" id="err"></div><div class="sb"><button id="fCancel">Fermer</button></div>');
+  $('#sheet').querySelectorAll('[data-n]').forEach(x => x.onclick = () => onPick(+x.dataset.n));
+  $('#fN').onkeydown = e => { if (e.key !== 'Enter') return; const n = Math.round(num($('#fN').value)); if (n >= 1 && n <= 400) onPick(n); else $('#err').textContent = 'Valeur invalide.'; };
   $('#fCancel').onclick = closeSheet;
+}
+function openVisite() {
+  openGrid('👥 Visite : combien de personnes ?', [1, 2, 3, 4, 5, 6, 7, 8], '', n => {
+    const note = $('#fNote').value.trim(); closeSheet();
+    mutate(() => { add(Object.assign({type: 'visite', n}, note ? {note} : {})); return 'Visite de ' + n + ' pers. notée'; });
+  }, '<label>Qui (facultatif, à remplir avant de toucher le nombre)<input type="text" id="fNote" autocomplete="off"></label>');
+}
+function openBiberon() {
+  const last = lastOf('biberon');
+  openGrid('🍼 Biberon : combien de ml ?', [10, 20, 30, 40, 50, 60, 80, 100], ' (ml)', ml => {
+    closeSheet(); mutate(() => { add({type: 'biberon', ml}); return 'Biberon de ' + ml + ' ml noté'; });
+  }, last ? '<p>Dernier : ' + last.ml + ' ml, ' + ago(last.t) + '</p>' : '');
 }
 
 function openEdit(id) {
@@ -301,13 +440,15 @@ function openEdit(id) {
   let f = '';
   if (e.type === 'tetee') {
     f = '<div class="seg" id="fSide">' + ['G', 'D'].map(s => '<button data-v="' + s + '" class="' + s + (e.side === s ? ' sel' : '') + '">' + SIDE[s] + '</button>').join('') + '</div>' +
-      '<label>Durée en minutes' + (isRun ? ' (en cours)' : ' (facultatif)') + '<input type="text" inputmode="decimal" id="fDur" value="' + (e.dur != null ? String(Math.round(e.dur / 6) / 10).replace('.', ',') : '') + '"' + (isRun ? ' disabled' : '') + '></label>';
+      '<label>Durée de tétée en minutes, pauses exclues' + (isRun ? ' (en cours)' : ' (facultatif)') + '<input type="text" inputmode="decimal" id="fDur" value="' + (e.dur != null ? String(Math.round(e.dur / 6) / 10).replace('.', ',') : '') + '"' + (isRun ? ' disabled' : '') + '></label>';
   } else if (e.type === 'couche') {
     f = '<div class="seg" id="fCouche"><button data-v="pipi" class="' + (e.pipi ? 'sel' : '') + '">💧 Pipi</button><button data-v="caca" class="' + (e.caca ? 'sel' : '') + '">💩 Caca</button></div>';
   } else if (e.type === 'poids') {
-    f = '<label>Poids en grammes<input type="text" inputmode="decimal" id="fG" value="' + e.g + '"></label>';
+    f = '<label>Poids en grammes<input type="text" inputmode="decimal" id="fG" value="' + e.g + '"></label><label>Balance<input type="text" id="fBalNew" value="' + esc(e.balance || '') + '" autocomplete="off"></label>';
   } else if (e.type === 'visite') {
     f = '<label>Nombre de personnes<input type="text" inputmode="numeric" id="fN" value="' + e.n + '"></label>';
+  } else if (e.type === 'biberon') {
+    f = '<label>Volume (ml)<input type="text" inputmode="numeric" id="fMl" value="' + e.ml + '"></label>';
   }
   openSheet('<h2>' + TITLE[e.type] + '</h2><label>Date et heure<input type="datetime-local" id="fT" value="' + toLocalInput(e.t) + '"></label>' + f +
     '<label>Note<input type="text" id="fNote" value="' + esc(e.note || '') + '" placeholder="facultatif" autocomplete="off"></label><div class="err" id="err"></div>' +
@@ -327,30 +468,177 @@ function openEdit(id) {
       upd.side = sideSeg.querySelector('.sel').dataset.v;
       if (!isRun) { const v = $('#fDur').value.trim(); if (v === '') upd.dur = null; else { const m = num(v); if (!(m >= 0 && m <= 300)) return err('Durée invalide.'); upd.dur = Math.round(m * 60); } }
     } else if (e.type === 'couche') {
-      upd.pipi = !!coucheSeg.querySelector('[data-v=pipi].sel'); upd.caca = !!coucheSeg.querySelector('[data-v=caca].sel');
-      if (!upd.pipi && !upd.caca) return err('Choisir pipi et/ou caca.');
-    } else if (e.type === 'poids') { upd.g = parseGrams($('#fG').value); if (upd.g == null) return err('Poids non reconnu.'); }
+      const p = !!coucheSeg.querySelector('[data-v=pipi].sel'); upd.caca = !!coucheSeg.querySelector('[data-v=caca].sel');
+      if (!p && !upd.caca) return err('Choisir pipi et/ou caca.');
+      // Pipi non coché sur une couche de caca = inconnu (on ne le note pas forcément).
+      upd.pipi = p ? true : (upd.caca ? null : false);
+    } else if (e.type === 'poids') { upd.g = parseGrams($('#fG').value); if (upd.g == null) return err('Poids non reconnu.'); upd.balance = $('#fBalNew').value.trim() || null; }
     else if (e.type === 'visite') { upd.n = Math.round(num($('#fN').value)); if (!(upd.n >= 1 && upd.n <= 200)) return err('Nombre invalide.'); }
+    else if (e.type === 'biberon') { upd.ml = Math.round(num($('#fMl').value)); if (!(upd.ml >= 1 && upd.ml <= 400)) return err('Volume invalide.'); }
     closeSheet();
     mutate(() => { const x = S.entries.find(y => y.id === id); if (!x) return false; Object.assign(x, upd); if (!x.note) delete x.note; return TITLE[e.type] + ' : modifié'; });
   };
 }
 
+function openSettings() {
+  const st = S.settings;
+  openSheet('<h2>Réglages</h2><p>Ces informations restent sur ce téléphone ; à saisir aussi sur l’autre téléphone.</p>' +
+    '<label>Date et heure de naissance<input type="datetime-local" id="sN" value="' + (st.naissance ? toLocalInput(st.naissance) : '') + '"></label>' +
+    '<label>Poids de naissance (g)<input type="text" inputmode="decimal" id="sP" value="' + (st.poidsNaissance || '') + '"></label>' +
+    '<label>Rappel de vitamine D à partir de (heure)<input type="text" inputmode="numeric" id="sV" value="' + st.vitHeure + '"></label>' +
+    '<label>Rappel de bain après (jours)<input type="text" inputmode="numeric" id="sB" value="' + st.bainJours + '"></label>' +
+    '<p>Courbes de référence : OMS, filles.</p><div class="err" id="err"></div>' +
+    '<div class="sb"><button id="fCancel">Fermer</button><button class="primary" id="fOk">Enregistrer</button></div>');
+  $('#fCancel').onclick = closeSheet;
+  $('#fOk').onclick = () => {
+    const err = m => { $('#err').textContent = m; };
+    const n = $('#sN').value ? new Date($('#sN').value).getTime() : null;
+    if ($('#sN').value && (!isFinite(n) || n > Date.now())) return err('Date de naissance invalide.');
+    const p = $('#sP').value.trim() ? parseGrams($('#sP').value) : null;
+    if ($('#sP').value.trim() && p == null) return err('Poids de naissance non reconnu.');
+    const v = Math.round(num($('#sV').value)), b = Math.round(num($('#sB').value));
+    if (!(v >= 0 && v <= 23)) return err('Heure du rappel : entre 0 et 23.');
+    if (!(b >= 1 && b <= 30)) return err('Bains : entre 1 et 30 jours.');
+    closeSheet();
+    mutate(() => { Object.assign(S.settings, {naissance: n, poidsNaissance: p, vitHeure: v, bainJours: b}); return 'Réglages enregistrés'; });
+  };
+}
+
+// ---------- graphiques SVG (hors-ligne, sans bibliothèque) ----------
+let chartId = 0;
+function chart(o) {
+  const Wd = 340, H = o.h || 170, L = 42, R = 16, T = 8, B = o.twoLines ? 30 : 18;
+  const [x0, x1] = o.x, [y0, y1] = o.y, id = 'cp' + (++chartId);
+  const X = v => L + (v - x0) / (x1 - x0) * (Wd - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  const f = v => Math.round(v * 10) / 10;
+  let s = '<svg viewBox="0 0 ' + Wd + ' ' + H + '" class="ch" role="img" aria-label="' + esc(o.aria || '') + '"><defs><clipPath id="' + id + '"><rect x="' + L + '" y="' + T + '" width="' + (Wd - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
+  for (const v of o.yt) s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '" class="gr"/><text x="' + (L - 4) + '" y="' + f(Y(v) + 4) + '" text-anchor="end">' + (o.yf ? o.yf(v) : v) + '</text>';
+  for (const [v, a, b] of o.xt) s += '<text x="' + f(X(v)) + '" y="' + (H - B + 13) + '" text-anchor="middle">' + a + '</text>' + (b ? '<text x="' + f(X(v)) + '" y="' + (H - B + 25) + '" text-anchor="middle">' + b + '</text>' : '');
+  s += '<g clip-path="url(#' + id + ')">';
+  for (const l of o.layers) {
+    if (l.t === 'band') s += '<polygon points="' + l.pts.map(p => f(X(p[0])) + ',' + f(Y(p[2]))).concat(l.pts.slice().reverse().map(p => f(X(p[0])) + ',' + f(Y(p[1])))).join(' ') + '" fill="' + l.c + '" opacity="' + (l.o || .22) + '"/>';
+    else if (l.t === 'line') s += '<polyline points="' + l.pts.map(p => f(X(p[0])) + ',' + f(Y(p[1]))).join(' ') + '" fill="none" stroke="' + l.c + '" stroke-width="' + (l.w || 2) + '"' + (l.dash ? ' stroke-dasharray="' + l.dash + '"' : '') + ' stroke-linejoin="round" stroke-linecap="round"/>';
+    else if (l.t === 'bars') for (const p of l.pts) { const xa = X(p[0] - l.bw / 2), xb = X(p[0] + l.bw / 2), ya = Y(Math.max(y0, p[1])); s += '<rect x="' + f(xa) + '" y="' + f(ya) + '" width="' + f(xb - xa) + '" height="' + f(Math.max(0, Y(y0) - ya)) + '" rx="2" fill="' + (p[2] || l.c) + '"/>'; }
+    else if (l.t === 'err') for (const p of l.pts) { const x = f(X(p[0])); s += '<line x1="' + x + '" x2="' + x + '" y1="' + f(Y(p[1])) + '" y2="' + f(Y(p[2])) + '" stroke="' + l.c + '" stroke-width="1.5"/><line x1="' + (x - 4) + '" x2="' + (x + 4) + '" y1="' + f(Y(p[1])) + '" y2="' + f(Y(p[1])) + '" stroke="' + l.c + '" stroke-width="1.5"/><line x1="' + (x - 4) + '" x2="' + (x + 4) + '" y1="' + f(Y(p[2])) + '" y2="' + f(Y(p[2])) + '" stroke="' + l.c + '" stroke-width="1.5"/>'; }
+    else if (l.t === 'dots') for (const p of l.pts) s += '<circle cx="' + f(X(p[0])) + '" cy="' + f(Y(p[1])) + '" r="' + (l.r || 5) + '" fill="' + l.c + '" stroke="var(--bg)" stroke-width="2"/>';
+    else if (l.t === 'hline') s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + f(Y(l.y)) + '" y2="' + f(Y(l.y)) + '" stroke="var(--mu)" stroke-width="1.5" stroke-dasharray="6 4"/>';
+    else if (l.t === 'rect') s += '<rect x="' + f(X(l.x0)) + '" y="' + f(Y(l.y1)) + '" width="' + f(X(l.x1) - X(l.x0)) + '" height="' + f(Y(l.y0) - Y(l.y1)) + '" rx="3" fill="' + l.c + '" opacity="' + (l.o || .3) + '"/>';
+  }
+  return s + '</g></svg>';
+}
+function niceStep(range, n) { const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function ticks(a, b, n) { const st = niceStep(b - a, n), out = []; for (let v = Math.ceil(a / st) * st; v <= b + 1e-9; v += st) out.push(Math.round(v * 1000) / 1000); return out; }
+
+// ---------- écran Analyse ----------
+function openAnalyse() {
+  $('#page').innerHTML = '<div class="top"><h1>Analyse</h1><button class="hb" id="pClose" aria-label="Fermer">✕</button></div><p class="small">Calcul en cours…</p>';
+  $('#toast').hidden = true; $('#page').hidden = false; $('#page').scrollTop = 0;
+  $('#pClose').onclick = closeAnalyse;
+  setTimeout(() => {
+    let h;
+    try { h = buildAnalyse(); } catch (e) { console.error(e); h = '<div class="note">L’analyse n’a pas pu être calculée : ' + esc(e.message) + '</div>'; }
+    $('#page').innerHTML = '<div class="top"><h1>Analyse</h1><button class="hb" id="pClose" aria-label="Fermer">✕</button></div>' + h;
+    $('#pClose').onclick = closeAnalyse;
+    const set = $('#pSet'); if (set) set.onclick = () => { closeAnalyse(); openSettings(); };
+  }, 30);
+}
+function closeAnalyse() { $('#page').hidden = true; $('#page').innerHTML = ''; }
+function buildAnalyse() {
+  const now = Date.now(), st = S.settings, E = S.entries.filter(e => !(e.type === 'tetee' && S.running === e.id));
+  if (!E.length) return '<div class="note">Pas encore de données.</div>';
+  const t0 = Math.min(...E.map(e => e.t));
+  const naiss = st.naissance, base = naiss || sod(t0);
+  const lab = k => { const d = new Date(sod(base)); d.setDate(d.getDate() + k); return naiss ? ['J' + k, d.getDate() + '/' + (d.getMonth() + 1)] : [d.getDate() + '/' + (d.getMonth() + 1)]; };
+  const kpi = [], parts = [];
+  const W = weightNow();
+  const F = Analyse.feedsModel(E, {debut: t0, maintenant: now});
+  const C = W && W.n >= 2 ? Analyse.coherence(E, W, F) : null;
+  // KPI
+  if (W && W.vitesse) kpi.push(['Prise de poids', fr(W.vitesse.moy) + ' g/j', '90 % : ' + fr(W.vitesse.ic90[0]) + ' à ' + fr(W.vitesse.ic90[1]) + ' · courbe ' + fr(W.vRef)]);
+  if (C) kpi.push(['Lait bu (d’après le poids)', fr(C.apport.q50, -1) + ' ml/j', '90 % : ' + fr(C.apport.q05, -1) + ' à ' + fr(C.apport.q95, -1)]);
+  if (F.rythme) kpi.push(['Tétées / 24 h (' + F.rythme.jours + ' j)', fr(F.rythme.moy, 1), 'repère : au moins 8']);
+  if (C) kpi.push(['P(apport suffisant)', fr(100 * C.selles.pApportSuffisantAvecSelles) + ' %', 'poids + selles (' + fr(100 * C.selles.pApportSuffisantPoids) + ' % poids seul)']);
+  else { const D = Analyse.diaperModel(E, {maintenant: now}); kpi.push(['Selles notées / 24 h (3 j)', '≥ ' + fr(D.notesParJour, 1), 'estimé ' + fr(D.moy, 1) + ' (' + fr(D.bas, 1) + ' à ' + fr(D.haut, 1) + ')']); }
+  let h = '<div class="kpis">' + kpi.map(k => '<div class="kpi"><span>' + k[0] + '</span><b>' + k[1] + '</b><span>' + k[2] + '</span></div>').join('') + '</div>';
+  // Repères
+  h += reperes(W).map(r => '<div class="note">' + esc(r) + '</div>').join('');
+  // 1. Poids
+  h += '<h3>Poids et courbes OMS</h3>';
+  if (!W) h += '<div class="note">Renseignez la date et le poids de naissance pour comparer aux courbes OMS. <button id="pSet" style="padding:6px 12px;margin-left:6px">Réglages</button></div>';
+  else {
+    const age = (now - naiss) / DAY, xmax = Math.max(7, Math.ceil(age + 0.5));
+    const pts = [[0, st.poidsNaissance]].concat(W.pesees.map(p => [p.jour, p.g]));
+    const err = W.pesees.map(p => [p.jour, p.g - 1.645 * W.sigmaPesee, p.g + 1.645 * W.sigmaPesee]);
+    const tr = (W.trajectoire || []).map(p => [p.jour, p.bas, p.haut]);
+    const lows = pts.map(p => p[1]).concat(err.map(e => e[1]), tr.map(t => t[1])), highs = pts.map(p => p[1]).concat(err.map(e => e[2]), tr.map(t => t[2]));
+    // l'échelle inclut toujours la médiane OMS, pour voir où se situe le bébé par rapport à elle
+    const ymin = Math.floor((Math.min(...lows) - 150) / 100) * 100, ymax = Math.ceil((Math.max(...highs, Analyse.whoWeight(xmax, 0)) + 100) / 100) * 100;
+    const zs = [-3, -2, -1, 0, 1, 2], xs = []; for (let a = 0; a <= xmax; a += xmax / 60) xs.push(a);
+    const layers = zs.map(z => ({t: 'line', pts: xs.map(a => [a, Analyse.whoWeight(a, z)]), c: 'var(--mu)', w: z === 0 ? 1.5 : 1, dash: z === 0 ? null : '2 3'}));
+    if (tr.length) layers.push({t: 'band', pts: tr, c: 'var(--g)'}, {t: 'line', pts: W.trajectoire.map(p => [p.jour, p.moy]), c: 'var(--g)', w: 2});
+    layers.push({t: 'err', pts: err, c: 'var(--d)'}, {t: 'dots', pts, c: 'var(--d)'});
+    const step = Math.max(1, Math.ceil(xmax / 7));
+    h += '<div class="lg"><span><i style="background:var(--mu)"></i>OMS filles : médiane (plein), z de −3 à +2</span><span><i style="background:var(--g)"></i>estimation, bande 90 %</span><span><i style="background:var(--d);border-radius:50%"></i>pesées (±' + Math.round(1.645 * W.sigmaPesee) + ' g)</span></div>';
+    h += chart({h: 230, twoLines: true, x: [0, xmax], y: [ymin, ymax], yt: ticks(ymin, ymax, 5), yf: v => v + ' g', xt: ticks(0, xmax, 7).filter(v => Number.isInteger(v) && v % step === 0).map(v => [v, ...lab(v)]), layers, aria: 'Poids selon les jours depuis la naissance, comparé aux courbes OMS'});
+    if (W.vitesse) h += '<p class="cap">Prise de poids estimée depuis J4 : ' + fr(W.vitesse.moy) + ' g/j (90 % : ' + fr(W.vitesse.ic90[0]) + ' à ' + fr(W.vitesse.ic90[1]) + ') ; courbe de son couloir : ' + fr(W.vRef) + ' g/j' + (W.vitesseDonneesSeules ? ' ; pesées seules : ' + fr(W.vitesseDonneesSeules.moy) + ' ± ' + fr(W.vitesseDonneesSeules.et) + ' g/j' : '') + '. ' + (W.n < 3 ? 'Avec moins de 3 pesées, l’estimation dépend beaucoup de l’a priori.' : '') + '</p>';
+    else h += '<p class="cap">Les pesées après le 4e jour permettront d’estimer la prise de poids.</p>';
+  }
+  // 2. Lait bu
+  if (C) {
+    const attendu = (62 * C.periode.poidsMoyen + 6.3 * W.vRef) / 0.62;
+    const lo = Math.min(C.apport.q05, attendu) - 60, hi = Math.max(C.apport.q95, attendu) + 60, x0 = Math.floor(lo / 50) * 50, x1 = Math.ceil(hi / 50) * 50;
+    h += '<h3>Lait bu</h3><div class="lg"><span><i style="background:var(--g)"></i>estimé d’après le poids (bande 90 %)</span><span><i style="background:var(--mu);border-radius:50%"></i>attendu pour suivre son couloir</span></div>';
+    h += chart({h: 62, x: [x0, x1], y: [0, 1], yt: [], xt: ticks(x0, x1, 5).map(v => [v, v + ' ml']), aria: 'Lait bu estimé et attendu',
+      layers: [{t: 'rect', x0: C.apport.q05, x1: C.apport.q95, y0: 0.3, y1: 0.7, c: 'var(--g)', o: .35}, {t: 'dots', pts: [[C.apport.q50, 0.5]], c: 'var(--g)', r: 6}, {t: 'dots', pts: [[attendu, 0.5]], c: 'var(--mu)', r: 6}]});
+    h += '<p class="cap">Du ' + new Date(C.periode.de).toLocaleDateString('fr-FR') + ' au ' + new Date(C.periode.a).toLocaleDateString('fr-FR') + ' : environ ' + fr(C.apport.q50, -1) + ' ml/j (' + fr(C.apport.q50 / C.periode.poidsMoyen, -1) + ' ml/kg/j), attendu ' + fr(attendu, -1) + '. Débit au sein : ' + fr(C.debit.q50, 1) + ' ml par minute de succion (' + fr(C.debit.q05, 1) + ' à ' + fr(C.debit.q95, 1) + ')' + (C.biberonMlParJour ? ', biberons déduits (' + fr(C.biberonMlParJour) + ' ml/j)' : '') + '.</p>';
+  }
+  // 3-5. Par jour (14 derniers jours)
+  const J = F.jours.slice(-14).map(j => Object.assign({}, j, {k: calDays(base, j.de)}));
+  if (J.length) {
+    const kx = [J[0].k - 0.6, J[J.length - 1].k + 0.6], st2 = Math.max(1, Math.ceil(J.length / 7));
+    const xt = J.filter((j, i) => (J.length - 1 - i) % st2 === 0).map(j => [j.k, ...lab(j.k)]);
+    const col = j => j.complet ? 'var(--g)' : 'var(--card2)';
+    const ymT = Math.max(12, ...J.map(j => j.haut + 1));
+    h += '<h3>Tétées par jour</h3>' + chart({h: 150, twoLines: !!naiss, x: kx, y: [0, ymT], yt: ticks(0, ymT, 4), xt, aria: 'Tétées notées par jour', layers: [{t: 'bars', bw: 0.7, pts: J.map(j => [j.k, j.notees, col(j)])}, {t: 'hline', y: 8}]});
+    h += '<p class="cap">Tétées notées (gris : journées partielles ; pointillés : repère de 8). Une tétée = passages au sein à moins de 30 min d’écart.</p>';
+    const ymS = Math.max(60, ...J.map(j => j.succionHaut)) * 1.1;
+    h += '<h3>Succion effective</h3>' + chart({h: 150, twoLines: !!naiss, x: kx, y: [0, ymS], yt: ticks(0, ymS, 4), yf: v => v + ' min', xt, aria: 'Minutes de succion effective estimées par jour', layers: [{t: 'bars', bw: 0.7, pts: J.map(j => [j.k, j.succionMin, col(j)])}, {t: 'err', c: 'var(--mu)', pts: J.map(j => [j.k, j.succionBas, j.succionHaut])}]});
+    h += '<p class="cap">Estimée à ' + fr(100 * F.fractionSuccion.moy) + ' % du temps chronométré (pauses exclues) ; traits : bornes à 90 % (' + fr(100 * F.fractionSuccion.bas) + ' à ' + fr(100 * F.fractionSuccion.haut) + ' %). Durée typique d’une tétée : ' + fr(F.dureeMedianeTetee) + ' min.' + (F.aberrantes.length ? ' ' + F.aberrantes.length + ' chrono(s) de plus de 60 min remplacé(s) par la durée médiane.' : '') + '</p>';
+    const cpd = J.map(j => [j.k, E.filter(e => e.type === 'couche' && e.caca && e.t >= j.de && e.t < j.de + j.exposition * DAY).length, col(j)]);
+    const ymC = Math.max(5, ...cpd.map(c => c[1] + 1));
+    h += '<h3>Selles notées</h3>' + chart({h: 130, twoLines: !!naiss, x: kx, y: [0, ymC], yt: ticks(0, ymC, 3), xt, aria: 'Selles notées par jour', layers: [{t: 'bars', bw: 0.7, pts: cpd}, {t: 'hline', y: 2}]});
+    h += '<p class="cap">Borne basse : toutes les selles ne sont pas notées, et c’est normal. Pointillés : repère de 2 par jour.</p>';
+  }
+  // 6. Cohérence
+  if (C) {
+    const hs = C.selles.hist; let cum = 0, kmax = 0; for (let k = 0; k < hs.length; k++) { cum += hs[k]; if (cum < 0.99) kmax = k + 1; }
+    kmax = Math.max(kmax, C.selles.observe + 2);
+    const ym = Math.max(...hs.slice(0, kmax + 1)) * 1.15;
+    h += '<h3>Cohérence poids, tétées et selles</h3><div class="lg"><span><i style="background:var(--g)"></i>selles notées prédites par le modèle</span><span><i style="background:var(--d)"></i>observé : ' + C.selles.observe + '</span></div>';
+    h += chart({h: 150, x: [-0.6, kmax + 0.6], y: [0, ym], yt: ticks(0, ym, 3), yf: v => Math.round(v * 100) + ' %', xt: ticks(0, kmax, 6).filter(Number.isInteger).map(v => [v, String(v)]), aria: 'Nombre de selles notées prédit et observé',
+      layers: [{t: 'bars', bw: 0.85, pts: hs.slice(0, kmax + 1).map((p, k) => [k, p, k === C.selles.observe ? 'var(--d)' : 'var(--g)'])}]});
+    const pc = C.selles.pValeurBas;
+    h += '<p class="cap">Selles notées du ' + new Date(C.periode.de).toLocaleDateString('fr-FR') + ' au ' + new Date(C.periode.a).toLocaleDateString('fr-FR') + ' : ' + C.selles.observe + ', au ' + fr(100 * pc) + 'e centile de la prédiction (' + (pc > 0.05 && pc < 0.995 ? 'cohérent' : 'inhabituel : peut-être un oubli de saisie') + '). Avec les selles, P(apport suffisant) passe de ' + fr(100 * C.selles.pApportSuffisantPoids) + ' % à ' + fr(100 * C.selles.pApportSuffisantAvecSelles) + ' %.</p>';
+  } else if (W) h += '<p class="cap">Le test de cohérence poids / tétées / selles apparaîtra après 2 pesées à partir de J4.</p>';
+  h += '<p class="small" style="margin-top:22px">Estimations statistiques, pas un avis médical. Références : OMS (poids pour l’âge, filles), FAO/OMS/ONU 2004 (besoins énergétiques), AAP et UNICEF (repères de tétées et de selles). Calcul fait sur ce téléphone.</p>';
+  return h;
+}
+
 // ---------- CSV ----------
-const COLS = ['date', 'heure', 'horodatage_utc', 'type', 'sein', 'duree_min', 'pipi', 'caca', 'poids_g', 'nb_personnes', 'note', 'id'];
+const COLS = ['date', 'heure', 'horodatage_utc', 'type', 'sein', 'duree_min', 'pause_min', 'pipi', 'caca', 'poids_g', 'balance', 'ml', 'nb_personnes', 'note', 'id'];
 const csvCell = v => { v = v == null ? '' : String(v); return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const minStr = s => s == null ? '' : (s / 60).toFixed(1).replace('.', ',');
 function buildCSV() {
   const rows = [COLS.join(';')];
   for (const e of [...S.entries].sort((a, b) => a.t - b.t)) {
     const c = e.type === 'couche';
     rows.push([dayKey(e.t), hm(e.t), new Date(e.t).toISOString(), e.type,
-      e.type === 'tetee' ? e.side : '',
-      e.type === 'tetee' && e.dur != null ? (e.dur / 60).toFixed(1).replace('.', ',') : '',
-      c ? (e.pipi ? 1 : 0) : '', c ? (e.caca ? 1 : 0) : '',
-      e.type === 'poids' ? e.g : '', e.type === 'visite' ? e.n : '',
+      e.type === 'tetee' ? e.side : '', e.type === 'tetee' ? minStr(e.dur) : '', e.type === 'tetee' && e.pause ? minStr(e.pause) : '',
+      c ? (e.pipi === true ? 1 : e.pipi === false ? 0 : '') : '', c ? (e.caca ? 1 : 0) : '',
+      e.type === 'poids' ? e.g : '', e.type === 'poids' ? (e.balance || '') : '', e.type === 'biberon' ? e.ml : '', e.type === 'visite' ? e.n : '',
       e.note || '', e.id].map(csvCell).join(';'));
   }
-  return '﻿' + rows.join('\r\n') + '\r\n';
+  return '\ufeff' + rows.join('\r\n') + '\r\n';
 }
 function csvName() { const d = new Date(); return 'tetees_' + dayKey(d) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.csv'; }
 function markExported() { S.lastExport = Date.now(); persist(); renderStatus(); }
@@ -368,7 +656,7 @@ async function shareCSV() {
   catch (e) { if (e.name !== 'AbortError') toast('Partage impossible : ' + e.message); }
 }
 function parseCSV(text) {
-  text = text.replace(/^﻿/, '');
+  text = text.replace(/^\ufeff/, '');
   const rows = []; let row = [], cell = '', q = false;
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -386,6 +674,7 @@ function importCSV(text) {
   if (!rows.length) return toast('Fichier vide.');
   const H = rows[0].map(h => h.trim()), ix = n => H.indexOf(n);
   if (ix('horodatage_utc') < 0 || ix('type') < 0) return toast('Ce fichier ne vient pas de cette appli (colonnes manquantes).');
+  const legacy = ix('ml') < 0; // CSV de la première version
   const have = new Set(S.entries.map(e => e.id));
   let added = 0, dup = 0, bad = 0; const fresh = [];
   for (const r of rows.slice(1)) {
@@ -394,11 +683,20 @@ function importCSV(text) {
     if (!isFinite(t) || !TITLE[type]) { bad++; continue; }
     if (have.has(id)) { dup++; continue; }
     const e = {id, type, t};
-    if (type === 'tetee') { e.side = g('sein') === 'D' ? 'D' : g('sein') === 'G' ? 'G' : null; const m = num(g('duree_min')); e.dur = isFinite(m) ? Math.round(m * 60) : null; if (!e.side) { bad++; continue; } }
-    if (type === 'couche') { e.pipi = g('pipi') === '1'; e.caca = g('caca') === '1'; if (!e.pipi && !e.caca) { bad++; continue; } }
-    if (type === 'poids') { e.g = parseGrams(g('poids_g')); if (e.g == null) { bad++; continue; } }
+    if (type === 'tetee') {
+      e.side = g('sein') === 'D' ? 'D' : g('sein') === 'G' ? 'G' : null; if (!e.side) { bad++; continue; }
+      const m = num(g('duree_min')); e.dur = isFinite(m) ? Math.round(m * 60) : null;
+      const p = num(g('pause_min')); if (isFinite(p) && p > 0) e.pause = Math.round(p * 60);
+    }
+    if (type === 'couche') {
+      e.caca = g('caca') === '1'; e.pipi = g('pipi') === '1' ? true : g('pipi') === '0' ? false : null;
+      if (legacy && e.caca && e.pipi === false) e.pipi = null;
+      if (!e.pipi && !e.caca) { bad++; continue; }
+    }
+    if (type === 'poids') { e.g = parseGrams(g('poids_g')); if (e.g == null) { bad++; continue; } e.balance = g('balance') || (legacy ? g('note') : '') || null; }
     if (type === 'visite') { e.n = Math.round(num(g('nb_personnes'))); if (!(e.n >= 1)) { bad++; continue; } }
-    if (g('note')) e.note = g('note');
+    if (type === 'biberon') { e.ml = Math.round(num(g('ml'))); if (!(e.ml >= 1)) { bad++; continue; } }
+    if (g('note') && !(legacy && type === 'poids')) e.note = g('note');
     have.add(id); fresh.push(e); added++;
   }
   closeSheet();
@@ -415,12 +713,14 @@ function openMenu() {
   const le = S.lastExport ? new Date(S.lastExport).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}) : 'jamais';
   openSheet('<h2>Données</h2><p>' + S.entries.length + ' entrées, enregistrées uniquement sur ce téléphone (aucun compte, rien n\'est envoyé). Dernier export : <b>' + le + '</b>.</p>' +
     '<div class="stack"><button class="primary" id="mDl">⬇️ Télécharger le CSV</button>' +
-    (canShare ? '<button id="mShare">📤 Partager le CSV (mail, Drive, WhatsApp…)</button>' : '') +
+    (canShare ? '<button id="mShare">📤 Partager le CSV (mail, Signal, Drive…)</button>' : '') +
     '<button id="mImp">📥 Importer un CSV (restaurer ou fusionner un autre téléphone)</button>' +
+    '<button id="mSet">⚙️ Réglages (naissance, rappels)</button>' +
     '<button class="danger" id="mClr">🗑 Tout effacer</button><button id="mClose">Fermer</button></div>');
   $('#mDl').onclick = downloadCSV;
   if (canShare) $('#mShare').onclick = shareCSV;
   $('#mImp').onclick = () => $('#importFile').click();
+  $('#mSet').onclick = openSettings;
   $('#mClose').onclick = closeSheet;
   $('#mClr').onclick = () => {
     if (!confirm('Effacer les ' + S.entries.length + ' entrées de ce téléphone ?\nPensez à exporter le CSV avant.')) return;
@@ -431,22 +731,28 @@ function openMenu() {
 // ---------- branchements ----------
 $('#bG').onclick = () => tapSide('G');
 $('#bD').onclick = () => tapSide('D');
-$('#rStop').onclick = () => { const r = run(); if (r) tapSide(r.side); };
+$('#rStop').onclick = () => { const r = run(); if (r) { guards.side = 0; tapSide(r.side); } };
+$('#rPause').onclick = togglePause;
 $('#rMinus').onclick = () => mutate(() => { const r = run(); if (!r) return false; r.t -= 5 * 60e3; return 'Début avancé à ' + hm(r.t); });
-let lastCouche = 0;
 document.querySelectorAll('[data-couche]').forEach(b => b.onclick = () => {
-  if (Date.now() - lastCouche < 1000) return;
-  lastCouche = Date.now();
+  if (!once('couche')) return;
   const k = b.dataset.couche;
-  mutate(() => { S.entries.push({id: uid(), type: 'couche', t: Date.now(), pipi: k !== 'caca', caca: k !== 'pipi'}); return (k === 'both' ? 'Pipi + caca' : k === 'pipi' ? 'Pipi' : 'Caca') + ' noté à ' + hm(Date.now()); });
+  // « Caca » seul : pipi inconnu (null), pas « pas de pipi ».
+  mutate(() => { add({type: 'couche', pipi: k === 'caca' ? null : true, caca: k !== 'pipi'}); return (k === 'both' ? 'Pipi + caca' : k === 'pipi' ? 'Pipi' : 'Caca') + ' noté à ' + hm(Date.now()); });
 });
 $('#bPoids').onclick = openPoids;
+$('#bBib').onclick = openBiberon;
+$('#bVit').onclick = () => logSimple('vitamine', 'Vitamine D notée');
+$('#bBain').onclick = () => logSimple('bain', 'Bain noté');
 $('#bVisite').onclick = openVisite;
 $('#menuBtn').onclick = openMenu;
+$('#anaBtn').onclick = openAnalyse;
+$('#today').onclick = ev => { const b = ev.target.closest('[data-rem]'); if (b) remAction(b.dataset.rem); };
 $('#list').onclick = ev => { const it = ev.target.closest('.it'); if (it) openEdit(it.dataset.id); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { S = load(); checkStale(); render(); } });
 window.addEventListener('storage', ev => { if (ev.key === KEY) { S = load(); render(); } });
-setInterval(() => { renderRunning(); renderStatus(); checkStale(); }, 1000);
+let tick = 0;
+setInterval(() => { renderRunning(); renderStatus(); checkStale(); if (++tick % 60 === 0) renderToday(); }, 1000);
 
 checkStale(); render();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

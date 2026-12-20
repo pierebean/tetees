@@ -1,6 +1,6 @@
 // Hors-ligne : réseau d'abord (pour recevoir les mises à jour), cache sinon.
-const CACHE = 'tetees-v1';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'tetees-v2';
+const FILES = ['./', './index.html', './analyse.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
