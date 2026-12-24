@@ -17,6 +17,11 @@ Calculé sur le téléphone à chaque ouverture (`analyse.js`) :
 Les rappels (vitamine D, bain, pesée) et les repères apparaissent dans une carte discrète en haut de l'accueil,
 seulement quand c'est utile. Estimations statistiques, pas un avis médical.
 
+Un rappel se balaie sur le côté pour le reporter : vitamine D au créneau suivant (10 h, 14 h, 18 h), bain et pesée
+au lendemain matin. Le toucher enregistre la vitamine D ou le bain.
+
+Sein conseillé : l'autre que le dernier, sauf si un sein a nettement moins tété sur 24 h glissantes (au-delà de 60/40).
+
 Réglages (menu ⋯) : date et poids de naissance, heure du rappel de vitamine D (10 h), bains tous les 4 jours.
 
 ## Sur le téléphone

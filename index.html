@@ -27,7 +27,7 @@ header{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 6px}
 #badge{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--mu)}
 #today{margin:0 12px 6px;display:flex;flex-direction:column;gap:6px}
 #today:empty{display:none}
-.rem{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:12px;background:var(--card);text-align:left;font-size:15px}
+.rem{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:12px;background:var(--card);text-align:left;font-size:15px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .rem span{flex:1}.rem b{font-weight:600;color:var(--g);font-size:14px}
 .rep{color:var(--mu);font-size:13px;padding:0 4px}
 #running{margin:0 12px 6px;padding:10px 12px;border-radius:16px;background:var(--card);display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px}
@@ -252,6 +252,20 @@ function checkStale() {
 }
 
 // ---------- rappels et repères ----------
+// Rappel balayé = reporté : vitamine D au créneau suivant (3 par jour), bain et pesée au lendemain matin.
+const MATIN = 8;
+function vitSlots(now) {
+  const h0 = S.settings.vitHeure, pas = Math.min(4, Math.max(1, Math.floor((23 - h0) / 3)));
+  return [h0, h0 + pas, h0 + 2 * pas].filter(h => h < 24).map(h => new Date(now).setHours(h, 0, 0, 0));
+}
+function snooze(id) {
+  const now = Date.now(), dem = new Date(now); dem.setDate(dem.getDate() + 1); dem.setHours(MATIN, 0, 0, 0);
+  const next = id === 'vit' ? vitSlots(now).find(t => t > now) : null;
+  // plus de créneau aujourd'hui : minuit suffit, le rappel attend de toute façon l'heure réglée
+  const until = id === 'vit' ? (next || sod(dem.getTime())) : dem.getTime();
+  S.snooze = Object.assign({}, S.snooze, {[id]: until});
+}
+const snoozed = r => ((S.snooze || {})[r.id] || 0) > Date.now();
 function reminders() {
   const now = Date.now(), st = S.settings, out = [];
   const today = sod(now);
@@ -265,7 +279,7 @@ function reminders() {
   }
   const p = lastOf('poids');
   if ((p && now - p.t > 7 * DAY) || (!p && st.naissance && now - st.naissance > 7 * DAY)) out.push({id: 'poids', txt: '⚖️ Une pesée cette semaine affinerait l’analyse', act: 'Peser'});
-  return out;
+  return out.filter(r => !snoozed(r));
 }
 // Repères : n'apparaissent que si le signal est solide ; formulés sans alarme.
 function reperes(W) {
@@ -283,7 +297,6 @@ function reperes(W) {
   const suivi = couches.length && now - Math.min(...couches.map(e => e.t)) > 3 * DAY;
   if (suivi && (ageJ == null || ageJ < 42) && now - lastCaca > 3 * DAY)
     out.push('Pas de selle notée depuis 3 jours. Les oublis de saisie sont fréquents ; à mentionner si c’est bien le cas.');
-  if (!out.length && comp.length) out.push('Tétées, selles et poids dans les repères habituels.');
   return out;
 }
 function feedsForDays() {
@@ -318,12 +331,14 @@ function renderStatus() {
   if ($('#status').innerHTML !== html) $('#status').innerHTML = html;
   $('#badge').hidden = !(S.entries.length && (!S.lastExport || Date.now() - S.lastExport > EXPORT_REMIND_MS));
 }
+let todayHtml = null, drag = null;
 function renderToday() {
   let h = reminders().map(r => '<button class="rem" data-rem="' + r.id + '"><span>' + r.txt + '</span><b>' + r.act + '</b></button>').join('');
   let rp = [];
   try { rp = reperes(weightNow()); } catch (e) { console.error(e); }
   if (rp.length) h += '<div class="rep">' + esc(rp[0]) + '</div>';
-  if ($('#today').innerHTML !== h) $('#today').innerHTML = h;
+  if (drag || h === todayHtml) return; // ne pas redessiner pendant un balayage
+  todayHtml = h; $('#today').innerHTML = h;
 }
 function renderRunning() {
   const r = run();
@@ -334,16 +349,28 @@ function renderRunning() {
   $('#rTime').textContent = clock(Math.floor(activeMs(r) / 1000));
   $('#rPause').textContent = r.pausedAt ? '▶ Reprendre' : '⏸ Pause';
 }
+// Sein conseillé : l'autre que le dernier, sauf si un sein a nettement moins tété sur 24 h glissantes
+// (écart > 20 % du total, soit au-delà de 60/40).
+function conseil() {
+  const last = lastOf('tetee');
+  if (!last) return null;
+  const autre = last.side === 'G' ? 'D' : 'G', now = Date.now();
+  const w = S.entries.filter(e => e.type === 'tetee' && e.dur != null && e.t > now - DAY && e.t <= now);
+  const m = {G: 0, D: 0};
+  for (const e of w) m[e.side] += Math.min(e.dur, 3600); // chrono oublié : plafonné à 60 min
+  const tot = m.G + m.D, moins = m.G < m.D ? 'G' : 'D';
+  if (w.length >= 4 && Math.abs(m.G - m.D) > 0.2 * tot && moins !== autre) return {side: moins, txt: 'Moins tété sur 24 h'};
+  return {side: autre, txt: 'Conseillé'};
+}
 function renderButtons() {
-  const r = run(), last = lastOf('tetee');
-  const rec = r ? null : (last ? (last.side === 'G' ? 'D' : 'G') : null);
+  const r = run(), c = r ? null : conseil(), rec = c && c.side;
   for (const s of ['G', 'D']) {
     const b = $('#b' + s), mine = r && r.side === s;
     b.classList.toggle('rec', s === rec || !!mine);
     b.classList.toggle('on', !!mine && !r.pausedAt);
     b.innerHTML = r
       ? (mine ? '<small>Terminer</small>■ ' + SIDE[s] : '<small>Changer de sein</small>⇄ ' + SIDE[s])
-      : '<small>' + (s === rec ? 'Conseillé' : '') + '</small>' + SIDE[s];
+      : '<small>' + (s === rec ? c.txt : '') + '</small>' + SIDE[s];
   }
 }
 function entryLine(e, prevG) {
@@ -749,7 +776,31 @@ $('#bBain').onclick = () => logSimple('bain', 'Bain noté');
 $('#bVisite').onclick = openVisite;
 $('#menuBtn').onclick = openMenu;
 $('#anaBtn').onclick = openAnalyse;
-$('#today').onclick = ev => { const b = ev.target.closest('[data-rem]'); if (b) remAction(b.dataset.rem); };
+// Rappels : toucher = noter, balayer sur le côté = reporter.
+let swipedAt = 0;
+$('#today').onclick = ev => { if (Date.now() - swipedAt < 400) return; const b = ev.target.closest('[data-rem]'); if (b) remAction(b.dataset.rem); };
+$('#today').addEventListener('pointerdown', ev => {
+  const b = ev.target.closest('[data-rem]');
+  if (b && !drag) drag = {b, id: ev.pointerId, x: ev.clientX, dx: 0};
+});
+window.addEventListener('pointermove', ev => {
+  if (!drag || ev.pointerId !== drag.id) return;
+  drag.dx = ev.clientX - drag.x;
+  if (Math.abs(drag.dx) < 8) return;
+  drag.b.style.transform = 'translateX(' + drag.dx + 'px)';
+  drag.b.style.opacity = Math.max(0.2, 1 - Math.abs(drag.dx) / drag.b.offsetWidth);
+});
+function endDrag(ev) {
+  if (!drag || ev.pointerId !== drag.id) return;
+  const {b, dx} = drag; drag = null;
+  if (Math.abs(dx) >= 8) swipedAt = Date.now();
+  if (ev.type === 'pointerup' && Math.abs(dx) > 70) {
+    const id = b.dataset.rem;
+    mutate(() => { snooze(id); return 'Rappel reporté à ' + (calDays(Date.now(), S.snooze[id]) ? 'demain' : hm(S.snooze[id])); });
+  } else { b.style.transform = ''; b.style.opacity = ''; renderToday(); }
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
 $('#list').onclick = ev => { const it = ev.target.closest('.it'); if (it) openEdit(it.dataset.id); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { S = load(); checkStale(); render(); } });
 window.addEventListener('storage', ev => { if (ev.key === KEY) { S = load(); render(); } });

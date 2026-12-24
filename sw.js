@@ -1,5 +1,5 @@
 // Hors-ligne : réseau d'abord (pour recevoir les mises à jour), cache sinon.
-const CACHE = 'tetees-v2';
+const CACHE = 'tetees-v3';
 const FILES = ['./', './index.html', './analyse.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
