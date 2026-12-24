@@ -69,6 +69,7 @@ footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px 
 .danger{background:#3a1d22;color:var(--bad)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid button{height:62px;font-size:22px;font-weight:700}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.seg button{flex:1;min-width:30%;height:50px;border:2px solid transparent}
+#fBal button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
 .seg button.sel{border-color:var(--tx);font-weight:700}
 .seg button.sel.G{background:var(--g);color:#0b1220;border-color:var(--g)}.seg button.sel.D{background:var(--d);color:#1f0f04;border-color:var(--d)}
 .stack button{display:block;width:100%;height:54px;margin-top:8px;text-align:left;padding:0 16px;font-size:17px}
@@ -155,6 +156,11 @@ const guards = {};
 function once(key, ms = 1000) { if (Date.now() - (guards[key] || 0) < ms) return false; guards[key] = Date.now(); return true; } // anti double-appui
 
 // ---------- stockage ----------
+// « ± 200 g », « +/- 200 », « plus ou moins 200g » → 200
+function errDansTexte(txt) { const m = /(?:±|\+\/-|plus ou moins)\s*(\d{1,4})/i.exec(txt || ''); return m && +m[1] >= 5 && +m[1] <= 1000 ? +m[1] : null; }
+// Champ ± : vide = null, invalide = NaN
+function parseErr(txt) { if (!String(txt).trim()) return null; const n = Math.round(num(String(txt).replace('±', ''))); return n >= 5 && n <= 1000 ? n : NaN; }
+const ERR_PH = 'vide = balance pour bébé, ± 76 g';
 function migrate(s) {
   if ((s.v || 1) < 2) {
     for (const e of s.entries) {
@@ -165,6 +171,11 @@ function migrate(s) {
     }
     s.v = 2;
   }
+  if (s.v < 3) {
+    // v2 : l'incertitude était écrite dans le nom de la balance.
+    for (const e of s.entries) if (e.type === 'poids' && e.err == null) e.err = errDansTexte(e.balance);
+    s.v = 3;
+  }
   s.settings = Object.assign({}, DEFAULTS, s.settings || {});
   return s;
 }
@@ -173,7 +184,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (s && Array.isArray(s.entries)) return migrate(Object.assign({entries: [], running: null, lastExport: null}, s));
   } catch (e) { console.error('Lecture des données impossible', e); }
-  return {v: 2, entries: [], running: null, lastExport: null, settings: Object.assign({}, DEFAULTS)};
+  return {v: 3, entries: [], running: null, lastExport: null, settings: Object.assign({}, DEFAULTS)};
 }
 let S = load();
 function persist() {
@@ -285,7 +296,7 @@ function reminders() {
 function reperes(W) {
   const now = Date.now(), st = S.settings, out = [];
   if (W && W.vitesse && W.n >= 3 && W.vitesse.pSous20 > 0.8)
-    out.push('Prise de poids un peu plus lente que sa courbe : à mentionner à la sage-femme ou au pédiatre au prochain rendez-vous.');
+    out.push('Prise de poids un peu plus lente que sa courbe : à faire vérifier par la sage-femme ou le pédiatre ces jours-ci.');
   const F = feedsForDays();
   const comp = F ? F.jours.filter(j => j.complet) : [];
   const last2 = comp.slice(-2);
@@ -307,7 +318,7 @@ function feedsForDays() {
 function weightNow() {
   const st = S.settings;
   if (!st.naissance || !st.poidsNaissance) return null;
-  const pesees = S.entries.filter(e => e.type === 'poids').map(e => ({t: e.t, g: e.g, balance: e.balance || null}));
+  const pesees = S.entries.filter(e => e.type === 'poids').map(e => ({t: e.t, g: e.g, balance: e.balance || null, err: e.err || null}));
   return Analyse.weightModel({naissance: st.naissance, poidsNaissance: st.poidsNaissance, pesees, maintenant: Date.now()});
 }
 function remAction(id) {
@@ -377,7 +388,7 @@ function entryLine(e, prevG) {
   let x = '';
   if (e.type === 'tetee') x = '🤱 <span class="chip ' + e.side + '">' + e.side + '</span> ' + SIDE[e.side] + (S.running === e.id ? ' · <b>en cours</b>' : e.dur != null ? ' · ' + fmtDur(e.dur) : '') + (e.pause ? ' <span class="n" style="display:inline">(pause ' + fmtDur(e.pause) + ')</span>' : '');
   else if (e.type === 'couche') x = e.pipi && e.caca ? '💧💩 Pipi + caca' : e.caca ? '💩 Caca' : '💧 Pipi';
-  else if (e.type === 'poids') { x = '⚖️ ' + fmtG(e.g); if (prevG != null) { const d = e.g - prevG; x += ' <span class="n" style="display:inline">(' + (d >= 0 ? '+' : '−') + Math.abs(d) + ' g)</span>'; } if (e.balance) x += ' <span class="n" style="display:inline">· ' + esc(e.balance) + '</span>'; }
+  else if (e.type === 'poids') { x = '⚖️ ' + fmtG(e.g) + (e.err ? ' <span class="n" style="display:inline">± ' + e.err + ' g</span>' : ''); if (prevG != null) { const d = e.g - prevG; x += ' <span class="n" style="display:inline">(' + (d >= 0 ? '+' : '−') + Math.abs(d) + ' g)</span>'; } if (e.balance) x += ' <span class="n" style="display:inline">· ' + esc(e.balance) + '</span>'; }
   else if (e.type === 'visite') x = '👥 Visite · ' + e.n + ' pers.';
   else if (e.type === 'biberon') x = '🍼 Biberon · ' + e.ml + ' ml';
   else if (e.type === 'vitamine') x = '💊 Vitamine D';
@@ -425,18 +436,25 @@ function openPoids() {
   const segs = () => bals.map(b => '<button data-b="' + esc(b) + '" class="' + (b === sel ? 'sel' : '') + '">' + esc(b) + '</button>').join('');
   openSheet('<h2>⚖️ Poids</h2><label>En grammes (ou en kg : 3,45)<input type="text" inputmode="decimal" id="fG" value="' + (last ? last.g : '') + '" autocomplete="off"></label>' +
     '<label>Balance' + (bals.length ? '<div class="seg" id="fBal">' + segs() + '</div>' : '') + '<input type="text" id="fBalNew" placeholder="' + (bals.length ? 'autre balance (facultatif)' : 'nom de la balance (facultatif)') + '" autocomplete="off"></label>' +
+    '<label>Précision ± en grammes (facultatif)<input type="text" inputmode="numeric" id="fE" placeholder="' + ERR_PH + '" autocomplete="off"></label>' +
     '<div class="err" id="err"></div>' +
     (last ? '<p>Dernière pesée : ' + fmtG(last.g) + ' le ' + new Date(last.t).toLocaleDateString('fr-FR') + (last.balance ? ' (' + esc(last.balance) + ')' : '') + '</p>' : '') +
     '<div class="sb"><button id="fCancel">Fermer</button><button class="primary" id="fOk">Enregistrer</button></div>');
+  // reprend la précision de la dernière pesée faite avec cette balance
+  const pre = () => { const p = sel && S.entries.filter(e => e.type === 'poids' && e.balance === sel).sort((a, b) => b.t - a.t)[0]; $('#fE').value = p && p.err ? p.err : ''; };
+  pre();
   const bal = $('#fBal');
-  if (bal) bal.onclick = ev => { const b = ev.target.closest('[data-b]'); if (!b) return; sel = sel === b.dataset.b ? '' : b.dataset.b; bal.innerHTML = segs(); };
+  if (bal) bal.onclick = ev => { const b = ev.target.closest('[data-b]'); if (!b) return; sel = sel === b.dataset.b ? '' : b.dataset.b; bal.innerHTML = segs(); pre(); };
+  $('#fBalNew').oninput = () => { if (sel) { sel = ''; bal.innerHTML = segs(); pre(); } };
   const inp = $('#fG'); inp.focus(); inp.select();
   const ok = () => {
     const g = parseGrams(inp.value);
     if (g == null) { $('#err').textContent = 'Poids non reconnu (entre 300 g et 30 kg).'; return; }
+    const e = parseErr($('#fE').value);
+    if (Number.isNaN(e)) { $('#err').textContent = 'Précision non reconnue (entre 5 et 1000 g).'; return; }
     const balance = $('#fBalNew').value.trim() || sel || null;
     closeSheet();
-    mutate(() => { add({type: 'poids', g, balance}); return 'Poids ' + fmtG(g) + ' noté' + (balance ? ' (' + balance + ')' : ''); });
+    mutate(() => { add({type: 'poids', g, balance, err: e}); return 'Poids ' + fmtG(g) + (e ? ' ± ' + e + ' g' : '') + ' noté' + (balance ? ' (' + balance + ')' : ''); });
   };
   $('#fOk').onclick = ok; $('#fCancel').onclick = closeSheet;
   inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
@@ -473,7 +491,7 @@ function openEdit(id) {
   } else if (e.type === 'couche') {
     f = '<div class="seg" id="fCouche"><button data-v="pipi" class="' + (e.pipi ? 'sel' : '') + '">💧 Pipi</button><button data-v="caca" class="' + (e.caca ? 'sel' : '') + '">💩 Caca</button></div>';
   } else if (e.type === 'poids') {
-    f = '<label>Poids en grammes<input type="text" inputmode="decimal" id="fG" value="' + e.g + '"></label><label>Balance<input type="text" id="fBalNew" value="' + esc(e.balance || '') + '" autocomplete="off"></label>';
+    f = '<label>Poids en grammes<input type="text" inputmode="decimal" id="fG" value="' + e.g + '"></label><label>Balance<input type="text" id="fBalNew" value="' + esc(e.balance || '') + '" autocomplete="off"></label><label>Précision ± en grammes<input type="text" inputmode="numeric" id="fE" value="' + (e.err || '') + '" placeholder="' + ERR_PH + '" autocomplete="off"></label>';
   } else if (e.type === 'visite') {
     f = '<label>Nombre de personnes<input type="text" inputmode="numeric" id="fN" value="' + e.n + '"></label>';
   } else if (e.type === 'biberon') {
@@ -501,7 +519,7 @@ function openEdit(id) {
       if (!p && !upd.caca) return err('Choisir pipi et/ou caca.');
       // Pipi non coché sur une couche de caca = inconnu (on ne le note pas forcément).
       upd.pipi = p ? true : (upd.caca ? null : false);
-    } else if (e.type === 'poids') { upd.g = parseGrams($('#fG').value); if (upd.g == null) return err('Poids non reconnu.'); upd.balance = $('#fBalNew').value.trim() || null; }
+    } else if (e.type === 'poids') { upd.g = parseGrams($('#fG').value); if (upd.g == null) return err('Poids non reconnu.'); upd.balance = $('#fBalNew').value.trim() || null; upd.err = parseErr($('#fE').value); if (Number.isNaN(upd.err)) return err('Précision non reconnue (entre 5 et 1000 g).'); }
     else if (e.type === 'visite') { upd.n = Math.round(num($('#fN').value)); if (!(upd.n >= 1 && upd.n <= 200)) return err('Nombre invalide.'); }
     else if (e.type === 'biberon') { upd.ml = Math.round(num($('#fMl').value)); if (!(upd.ml >= 1 && upd.ml <= 400)) return err('Volume invalide.'); }
     closeSheet();
@@ -597,7 +615,7 @@ function buildAnalyse() {
   else {
     const age = (now - naiss) / DAY, xmax = Math.max(7, Math.ceil(age + 0.5));
     const pts = [[0, st.poidsNaissance]].concat(W.pesees.map(p => [p.jour, p.g]));
-    const err = W.pesees.map(p => [p.jour, p.g - 1.645 * W.sigmaPesee, p.g + 1.645 * W.sigmaPesee]);
+    const err = W.pesees.map(p => [p.jour, p.g - 1.645 * p.sigma, p.g + 1.645 * p.sigma]);
     const tr = (W.trajectoire || []).map(p => [p.jour, p.bas, p.haut]);
     const lows = pts.map(p => p[1]).concat(err.map(e => e[1]), tr.map(t => t[1])), highs = pts.map(p => p[1]).concat(err.map(e => e[2]), tr.map(t => t[2]));
     // l'échelle inclut toujours la médiane OMS, pour voir où se situe le bébé par rapport à elle
@@ -607,7 +625,7 @@ function buildAnalyse() {
     if (tr.length) layers.push({t: 'band', pts: tr, c: 'var(--g)'}, {t: 'line', pts: W.trajectoire.map(p => [p.jour, p.moy]), c: 'var(--g)', w: 2});
     layers.push({t: 'err', pts: err, c: 'var(--d)'}, {t: 'dots', pts, c: 'var(--d)'});
     const step = Math.max(1, Math.ceil(xmax / 7));
-    h += '<div class="lg"><span><i style="background:var(--mu)"></i>OMS filles : médiane (plein), z de −3 à +2</span><span><i style="background:var(--g)"></i>estimation, bande 90 %</span><span><i style="background:var(--d);border-radius:50%"></i>pesées (±' + Math.round(1.645 * W.sigmaPesee) + ' g)</span></div>';
+    h += '<div class="lg"><span><i style="background:var(--mu)"></i>OMS filles : médiane (plein), z de −3 à +2</span><span><i style="background:var(--g)"></i>estimation, bande 90 %</span><span><i style="background:var(--d);border-radius:50%"></i>pesées (±' + Math.round(1.645 * W.sigmaPesee) + ' g sauf précision saisie)</span></div>';
     h += chart({h: 230, twoLines: true, x: [0, xmax], y: [ymin, ymax], yt: ticks(ymin, ymax, 5), yf: v => v + ' g', xt: ticks(0, xmax, 7).filter(v => Number.isInteger(v) && v % step === 0).map(v => [v, ...lab(v)]), layers, aria: 'Poids selon les jours depuis la naissance, comparé aux courbes OMS'});
     if (W.vitesse) h += '<p class="cap">Prise de poids estimée depuis J4 : ' + fr(W.vitesse.moy) + ' g/j (90 % : ' + fr(W.vitesse.ic90[0]) + ' à ' + fr(W.vitesse.ic90[1]) + ') ; courbe de son couloir : ' + fr(W.vRef) + ' g/j' + (W.vitesseDonneesSeules ? ' ; pesées seules : ' + fr(W.vitesseDonneesSeules.moy) + ' ± ' + fr(W.vitesseDonneesSeules.et) + ' g/j' : '') + '. ' + (W.n < 3 ? 'Avec moins de 3 pesées, l’estimation dépend beaucoup de l’a priori.' : '') + '</p>';
     else h += '<p class="cap">Les pesées après le 4e jour permettront d’estimer la prise de poids.</p>';
@@ -654,7 +672,7 @@ function buildAnalyse() {
 }
 
 // ---------- CSV ----------
-const COLS = ['date', 'heure', 'horodatage_utc', 'type', 'sein', 'duree_min', 'pause_min', 'pipi', 'caca', 'poids_g', 'balance', 'ml', 'nb_personnes', 'note', 'id'];
+const COLS = ['date', 'heure', 'horodatage_utc', 'type', 'sein', 'duree_min', 'pause_min', 'pipi', 'caca', 'poids_g', 'plus_moins_g', 'balance', 'ml', 'nb_personnes', 'note', 'id'];
 const csvCell = v => { v = v == null ? '' : String(v); return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 const minStr = s => s == null ? '' : (s / 60).toFixed(1).replace('.', ',');
 function buildCSV() {
@@ -664,7 +682,7 @@ function buildCSV() {
     rows.push([dayKey(e.t), hm(e.t), new Date(e.t).toISOString(), e.type,
       e.type === 'tetee' ? e.side : '', e.type === 'tetee' ? minStr(e.dur) : '', e.type === 'tetee' && e.pause ? minStr(e.pause) : '',
       c ? (e.pipi === true ? 1 : e.pipi === false ? 0 : '') : '', c ? (e.caca ? 1 : 0) : '',
-      e.type === 'poids' ? e.g : '', e.type === 'poids' ? (e.balance || '') : '', e.type === 'biberon' ? e.ml : '', e.type === 'visite' ? e.n : '',
+      e.type === 'poids' ? e.g : '', e.type === 'poids' ? (e.err || '') : '', e.type === 'poids' ? (e.balance || '') : '', e.type === 'biberon' ? e.ml : '', e.type === 'visite' ? e.n : '',
       e.note || '', e.id].map(csvCell).join(';'));
   }
   return '\ufeff' + rows.join('\r\n') + '\r\n';
@@ -722,7 +740,7 @@ function importCSV(text) {
       if (legacy && e.caca && e.pipi === false) e.pipi = null;
       if (!e.pipi && !e.caca) { bad++; continue; }
     }
-    if (type === 'poids') { e.g = parseGrams(g('poids_g')); if (e.g == null) { bad++; continue; } e.balance = g('balance') || (legacy ? g('note') : '') || null; }
+    if (type === 'poids') { e.g = parseGrams(g('poids_g')); if (e.g == null) { bad++; continue; } e.balance = g('balance') || (legacy ? g('note') : '') || null; e.err = parseErr(g('plus_moins_g') || '') || errDansTexte(e.balance); }
     if (type === 'visite') { e.n = Math.round(num(g('nb_personnes'))); if (!(e.n >= 1)) { bad++; continue; } }
     if (type === 'biberon') { e.ml = Math.round(num(g('ml'))); if (!(e.ml >= 1)) { bad++; continue; } }
     if (g('note') && !(legacy && type === 'poids')) e.note = g('note');

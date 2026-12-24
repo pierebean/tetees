@@ -42,7 +42,7 @@ Séparateur `;`, UTF-8 avec BOM, virgule décimale.
 | sein | `G` / `D` |
 | duree_min, pause_min | minutes de tétée (pauses exclues) et de pause |
 | pipi, caca | `1` / `0` ; pipi vide = inconnu (couche de caca) |
-| poids_g, balance | grammes, nom de la balance |
+| poids_g, plus_moins_g, balance | grammes, précision (bornes à 90 %, vide = ± 76 g), nom de la balance |
 | ml | volume du biberon |
 | nb_personnes | visites |
 | note, id | texte libre, identifiant unique |

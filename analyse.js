@@ -51,6 +51,7 @@ function solve(A, b) { // élimination de Gauss, petits systèmes ; b vecteur ou
  * Poids, à partir du 4e jour (avant : perte de poids physiologique, non modélisée).
  *   poids_i = a + v * (t_i - maintenant) + biais_balance(i) + bruit_i
  *   bruit_i ~ N(0, sigmaMesure²)   couche, vêtements, avant/après tétée (50 ml bus = 50 g)
+ *   pesée saisie avec « ± err » (bornes à 90 %) : bruit_i réglé pour que l'écart total, biais compris, vaille err
  *   biais_b ~ N(0, sigmaBalance²)  commun à toutes les pesées d'une même balance
  * A priori : v ~ N(vitesse OMS dans le couloir de naissance, sigmaV²) ; a ~ N(poids de ce couloir, 300²).
  * Postérieur gaussien exact.
@@ -62,12 +63,14 @@ function weightModel(o) {
   const tRef = P.maintenant, aNow = age(tRef);
   const vRef = (whoWeight(aNow + 3.5, zNaiss) - whoWeight(aNow - 3.5, zNaiss)) / 7;
   const aRef = whoWeight(aNow, zNaiss);
-  const all = P.pesees.slice().sort((a, b) => a.t - b.t).map(p => ({...p, jour: age(p.t), z: whoZ(age(p.t), p.g)}));
+  // écart type du bruit d'une pesée (hors biais de balance)
+  const bruit = p => p.err > 0 ? Math.sqrt(Math.max((p.err / Z90) ** 2 - P.sigmaBalance ** 2, 10 ** 2)) : P.sigmaMesure;
+  const all = P.pesees.slice().sort((a, b) => a.t - b.t).map(p => ({...p, jour: age(p.t), z: whoZ(age(p.t), p.g), sigma: Math.hypot(bruit(p), P.sigmaBalance)}));
   const pts = all.filter(p => p.jour >= P.joursPerte);
   const res = {zNaiss, ageMaintenant: aNow, vRef, n: pts.length, pesees: all, sigmaPesee: Math.hypot(P.sigmaMesure, P.sigmaBalance)};
   if (!pts.length) return res;
   const n = pts.length;
-  const S = pts.map((p, i) => pts.map((q, j) => (i === j ? P.sigmaMesure ** 2 : 0) + ((i === j || (p.balance && p.balance === q.balance)) ? P.sigmaBalance ** 2 : 0)));
+  const S = pts.map((p, i) => pts.map((q, j) => (i === j ? bruit(p) ** 2 : 0) + ((i === j || (p.balance && p.balance === q.balance)) ? P.sigmaBalance ** 2 : 0)));
   const X = pts.map(p => [1, (p.t - tRef) / DAY]), y = pts.map(p => p.g);
   const SiX = solve(S, X), Siy = solve(S, y).map(r => r[0]);
   const XtSiX = [[0, 0], [0, 0]], XtSiy = [0, 0];
